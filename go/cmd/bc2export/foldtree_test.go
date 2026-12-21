@@ -48,12 +48,8 @@ func TestFoldTreeResolve(t *testing.T) {
 		if !twins {
 			t.Skip("case-insensitive disk")
 		}
-		_, err := tr.readFile("dbx/objects/CRATE.dbx.json")
-		// the two names differ in the extension too, so this one is a single case-only hit of Crate.dbx.json
-		if err != nil {
-			t.Fatalf("%v", err)
-		}
-		_, err = tr.readFile("dbx/objects/CRATE.DBX.JSON")
+		// no exact hit, and both names fold to the same lower case: the lookup refuses to pick one
+		_, err := tr.readFile("dbx/objects/CRATE.DBX.JSON")
 		if err == nil || !strings.Contains(err.Error(), "Crate.dbx.json") || !strings.Contains(err.Error(), "crate.DBX.json") {
 			t.Fatalf("want an error naming both names, got %v", err)
 		}
