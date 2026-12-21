@@ -1,0 +1,241 @@
+{
+ "archives": {
+  "archive": {
+   "file": "ru_lmg_pkm-00.fbrb"
+  },
+  "archiveHgr": {
+   "file": "ru_hg_mp443grach-00.fbrb"
+  },
+  "archiveM60": {
+   "file": "bu_lmg_m60-00.fbrb"
+  },
+  "archiveUmp": {
+   "file": "bu_smg_ump-00.fbrb"
+  },
+  "archiveSpas": {
+   "file": "ul_shg_spas-12-00.fbrb"
+  },
+  "archiveSensor": {
+   "file": "motionsensor-00.fbrb"
+  },
+  "archiveDefib": {
+   "file": "defibrillator-00.fbrb"
+  },
+  "archiveC4": {
+   "file": "c4_explosives-00.fbrb"
+  }
+ },
+ "target": {
+  "name": "Animations/Weapons/Handheld/RU_lmg_PKM/1P/1P_Lower.res"
+ },
+ "anchors": [
+  {
+   "name": "Animations/Weapons/Handheld/RU_lmg_PKM/1P/1P_Idle1.res"
+  },
+  {
+   "name": "Animations/Weapons/Handheld/RU_lmg_PKM/1P/1P_zoomInOut.res"
+  }
+ ],
+ "deltas": [
+  {
+   "name": "Characters/Animations/1P/SupportDelta/1p_SprintDelta.res"
+  },
+  {
+   "name": "Characters/Animations/1P/SupportDelta/1p_StopSprintDelta.res"
+  }
+ ],
+ "deltasHgr": [
+  {
+   "name": "Characters/Animations/1P/HgrDelta/1p_SprintDelta.res"
+  },
+  {
+   "name": "Characters/Animations/1P/HgrDelta/1p_StopSprintDelta.res"
+  }
+ ],
+ "moves": [
+  {
+   "key": "XM8RunDelta",
+   "input": "jsonXm8Run",
+   "name": "Animations/Weapons/Handheld/US_rif_XM8/1P/1P_RunDelta.res"
+  },
+  {
+   "key": "XM8SneakDelta",
+   "input": "jsonXm8Sneak",
+   "name": "Animations/Weapons/Handheld/US_rif_XM8/1P/1P_SneakForwardDelta.res"
+  },
+  {
+   "key": "XM8ZoomWalkDelta",
+   "input": "jsonXm8Zoom",
+   "name": "Animations/Weapons/Handheld/US_rif_XM8/1P/1P_zoomWalkDelta.res"
+  },
+  {
+   "key": "AssaultSprintDelta",
+   "input": "jsonAssaultSprint",
+   "name": "Characters/Animations/1P/1p_SprintDelta.res"
+  },
+  {
+   "key": "AssaultStopSprintDelta",
+   "input": "jsonAssaultStop",
+   "name": "Characters/Animations/1P/1p_StopSprintDelta.res"
+  },
+  {
+   "key": "SmgRunDelta",
+   "archive": "archiveUmp",
+   "name": "Characters/Animations/1P/SmgDelta/1p_RunDelta.res"
+  },
+  {
+   "key": "SmgSneakDelta",
+   "archive": "archiveUmp",
+   "name": "Characters/Animations/1P/SmgDelta/1P_SneakForwardDelta.res"
+  },
+  {
+   "key": "SmgSprintDelta",
+   "archive": "archiveUmp",
+   "name": "Characters/Animations/1P/SmgDelta/1p_SprintDelta.res"
+  },
+  {
+   "key": "SmgStopSprintDelta",
+   "archive": "archiveUmp",
+   "name": "Characters/Animations/1P/SmgDelta/1p_StopSprintDelta.res"
+  },
+  {
+   "key": "SmgZoomWalkDelta",
+   "archive": "archiveSpas",
+   "name": "Characters/Animations/1P/SmgDelta/1P_zoomWalkDelta.res"
+  },
+  {
+   "key": "SupportRunDelta",
+   "archive": "archive",
+   "name": "Characters/Animations/1P/SupportDelta/1P_RunDelta.res"
+  },
+  {
+   "key": "M60RunDelta",
+   "archive": "archiveM60",
+   "name": "Animations/Weapons/Handheld/BU_lmg_M60/1P/1P_RunDelta.res"
+  },
+  {
+   "key": "SupportSneakDelta",
+   "archive": "archiveM60",
+   "name": "Characters/Animations/1P/SupportDelta/1P_SneakForwardDelta.res"
+  },
+  {
+   "key": "HgrRunDelta",
+   "archive": "archiveHgr",
+   "name": "Characters/Animations/1P/HgrDelta/1P_RunDelta.res"
+  },
+  {
+   "key": "HgrSneakDelta",
+   "archive": "archiveHgr",
+   "name": "Characters/Animations/1P/HgrDelta/1P_SneakForwardDelta.res"
+  },
+  {
+   "key": "HgrZoomWalkDelta",
+   "archive": "archiveHgr",
+   "name": "Characters/Animations/1P/HgrDelta/1P_ZoomWalkDelta.res"
+  },
+  {
+   "key": "HandGrenadeSprintDelta",
+   "archive": "archiveSensor",
+   "name": "Animations/Weapons/Handheld/HandGrenade/1P/1p_SprintDelta.res"
+  },
+  {
+   "key": "SensorRunDelta",
+   "archive": "archiveSensor",
+   "name": "Animations/Weapons/Handheld/MotionSensor/1P/1P_RunDelta.res"
+  },
+  {
+   "key": "SensorSneakDelta",
+   "archive": "archiveSensor",
+   "name": "Animations/Weapons/Handheld/MotionSensor/1P/1P_SneakForwardDelta.res"
+  },
+  {
+   "key": "DefibRunDelta",
+   "archive": "archiveDefib",
+   "name": "Animations/Weapons/Handheld/Defibrillator/1P/1P_RunDelta.res"
+  },
+  {
+   "key": "DefibSneakDelta",
+   "archive": "archiveDefib",
+   "name": "Animations/Weapons/Handheld/Defibrillator/1P/1P_SneakForwardDelta.res"
+  },
+  {
+   "key": "C4RunDelta",
+   "archive": "archiveC4",
+   "name": "Animations/Weapons/Handheld/C4_Explosives/1P/1P_RunDelta.res"
+  },
+  {
+   "key": "ReviveDelta",
+   "input": "jsonRevive",
+   "name": "Characters/Animations/1P/1P_ReviveDelta.res"
+  },
+  {
+   "key": "CrouchDownDelta",
+   "input": "jsonCrouchDown",
+   "name": "Characters/Animations/1P/1p_CrouchDown.res"
+  },
+  {
+   "key": "CrouchUpDelta",
+   "input": "jsonCrouchUp",
+   "name": "Characters/Animations/1P/1p_CrouchUp.res"
+  },
+  {
+   "key": "Idle1Delta",
+   "input": "jsonIdle1Delta",
+   "name": "Animations/Weapons/Handheld/US_rif_XM8/1P/1P_Idle1Delta.res"
+  },
+  {
+   "key": "ZoomIdle1Delta",
+   "input": "jsonZoomIdle1Delta",
+   "name": "Animations/Weapons/Handheld/US_rif_XM8/1P/1P_ZoomIdle1Delta.res"
+  },
+  {
+   "key": "ParachuteDelta",
+   "input": "jsonParachute",
+   "name": "Characters/Animations/1P/1p_ParachuteDelta.res"
+  }
+ ],
+ "m60Same": [
+  {
+   "archive": "archiveM60",
+   "name": "Characters/Animations/1P/SupportDelta/1p_SprintDelta.res"
+  },
+  {
+   "archive": "archiveM60",
+   "name": "Characters/Animations/1P/SupportDelta/1p_StopSprintDelta.res"
+  }
+ ],
+ "gadgetSame": [
+  {
+   "archive": "archiveSensor",
+   "name": "Characters/Animations/1P/HgrDelta/1p_StopSprintDelta.res"
+  },
+  {
+   "archive": "archiveDefib",
+   "name": "Characters/Animations/1P/HgrDelta/1p_SprintDelta.res"
+  },
+  {
+   "archive": "archiveDefib",
+   "name": "Characters/Animations/1P/HgrDelta/1p_StopSprintDelta.res"
+  },
+  {
+   "archive": "archiveC4",
+   "name": "Characters/Animations/1P/HgrDelta/1p_SprintDelta.res"
+  },
+  {
+   "archive": "archiveC4",
+   "name": "Characters/Animations/1P/HgrDelta/1p_StopSprintDelta.res"
+  },
+  {
+   "archive": "archiveC4",
+   "name": "Characters/Animations/1P/HgrDelta/1P_SneakForwardDelta.res"
+  }
+ ],
+ "meta": {
+  "purpose": "Cosmetic presentation only; not a gameplay timer. clips[0] = 1P_Lower (absolute pose); clips[1..2] = PKM Support 1p_SprintDelta / 1p_StopSprintDelta (local additive deltas, identity quaternion/zero position outside the animated joints); clips[3..4] = MP-443 own HgrDelta 1p_SprintDelta / 1p_StopSprintDelta (reference pose MP-443 1P_Idle1 frame 0); clips[5..] = class locomotion deltas (run / sneak / aimed walk, and the sprint / stop clips of the Assault and Smg classes) and, last, ReviveDelta (the own get-up, one shot, not a loop), SPARSE: the joints list names the stored bones, all others are identity. Their sprint role and composition are [P], see docs/reports/T-fpp-sprint-composition.md.",
+  "layout": "frame-major, skeleton-order, px py pz qx qy qz qw float32; quaternions normalized with hemisphere continuity (same as T02b poses.bin)",
+  "sampling": "30 Hz plus exact serialized endpoint; <=260 frames/clip",
+  "channel_policy": "Absent track: bind; DaIdentity: mathematical identity (bind-equivalent within 1e-6 on every identity channel of these inputs).",
+  "scale_shear": "Identity in sampled poses (max omitted component < 1e-6).",
+  "note": "model space: +X is the character left, +Y up, +Z forward; metres. The pose lowers the muzzle and pulls the weapon towards the camera (back, not forward)."
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "game_path": "levels/a.dbx",
+  "archive": "level.fbrb",
+  "tree": [{
+    "tag": "partition",
+    "children": [
+      {
+        "tag": "instance",
+        "attrs": {"type": "Fixture.One"},
+        "children": [
+          {"tag": "field", "attrs": {"name": "First"}, "children": [
+            {"tag": "field", "attrs": {"name": "Nested"}}
+          ]},
+          {"tag": "field", "attrs": {"name": "First"}},
+          {"tag": "array", "attrs": {"name": "Second"}}
+        ]
+      },
+      {
+        "tag": "instance",
+        "attrs": {"type": "Fixture.One"},
+        "children": [{"tag": "field", "attrs": {"name": "Second"}}]
+      },
+      {"tag": "instance", "attrs": {"type": "Fixture.Two"}}
+    ]
+  }]
+}

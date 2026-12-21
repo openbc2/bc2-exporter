@@ -1,0 +1,153 @@
+package main
+
+// fpp part "arms": the first-person arm sets as shared geometry-only packs, data/common/fpp/arms_<id>/ (geometry.json + geometry.bin, the same
+// t02b-offline-skin-1 format as a weapon pack, only subsets with source "arms"). Every weapon pack still carries the RUS Standard arms
+// (fppArmStem in fppgeom.go, the default); the client swaps in the set of the local player's team + kit (client/fpp-arms.js), so the arms are
+// never duplicated into the weapon packs. The arms of a stem are skinned to the same ske01 skeleton as the weapon packs: fppGlbGeometry checks
+// the lod bone map hash by hash against it (the same gate as the RUS arms). Triangle / subset counts are per set (expected below, checked).
+//
+// The other six sets of the original plug in by one row each (stem = <dbx folder>/<Mesh>, ids in the client table client/fpp-arms.js):
+//   RUS ArmPads  Characters/RUS/RUS_FP_Arms/RUS_FP_ArmPads_Mesh      RUS Recon  Characters/RUS/RUS_FP_Arms/RUS_FP_Recon_Mesh
+//   US Standard (Engineer / Support) Characters/US/US_FP_Arms/US_FP_ArmsStandard_Mesh, ArmsPads_Mesh, ArmsRecon_Mesh (same folder)
+
+import (
+	"encoding/binary"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+)
+
+type fppArmSet struct {
+	id, stem  string
+	triangles int // expected totals of the non-ZOnly subsets (0 = print only)
+	subsets   int
+}
+
+var fppArmSets = []fppArmSet{
+	{id: "us_assault", stem: "Characters/US/US_FP_Arms/US_FP_Assault_Mesh", triangles: 2638, subsets: 3},
+	{id: "us_demolition", stem: "Characters/US/US_FP_Arms/US_FP_ArmsStandard_Mesh", triangles: 5326, subsets: 3},
+	{id: "us_support", stem: "Characters/US/US_FP_Arms/US_FP_ArmsPads_Mesh", triangles: 5519, subsets: 4},
+	{id: "us_recon", stem: "Characters/US/US_FP_Arms/US_FP_ArmsRecon_Mesh", triangles: 4885, subsets: 3},
+	{id: "rus_support", stem: "Characters/RUS/RUS_FP_Arms/RUS_FP_ArmPads_Mesh", triangles: 4506, subsets: 5},
+	{id: "rus_recon", stem: "Characters/RUS/RUS_FP_Arms/RUS_FP_Recon_Mesh", triangles: 3868, subsets: 4},
+}
+
+// fppArmTextures: the normal maps the first-person arm pixel shaders sample (data/common/fpp/arm_textures/<name>.dds, served at /map/fpp/arm_textures/).
+// Game path -> file name. Decode per map (DXT1 = .xy, DXT5nm = .wy), UV set and tile are game code: client/weapon-materials.js (arm rows).
+// Sources: Cloth_Detail_01_Nm = ps_3726 / 0805 / 2030 / 0605 / 0569 / 1520 / 2589 / 1458 / 2216 / 0620 (detail layer on the base normal);
+// Glove_01_Nm = ps_1458; MOLLE_01_Nm = ps_2216 / 0620; Pads_01_Nm = ps_4141; Strap_01_Nm = ps_0778 / ps_1704 (also the RUS support straps);
+// ghillie suit_N = ps_0889; Glove_Nm = ps_1404 / ps_1712 (gloves) and ps_1030 / 1553 / 1950 / 0633 (fingers); leather_Nm = ps_1404 / ps_1712.
+var fppArmTextures = []struct{ game, file string }{
+	{"Characters/US/US_Textures/Cloth_Detail_01_Nm", "Cloth_Detail_01_Nm.dds"},
+	{"Characters/US/US_Textures/Glove_01_Nm", "Glove_01_Nm.dds"},
+	{"Characters/US/US_Textures/MOLLE_01_Nm", "MOLLE_01_Nm.dds"},
+	{"Characters/US/US_Textures/Pads_01_Nm", "Pads_01_Nm.dds"},
+	{"Characters/US/US_Textures/Strap_01_Nm", "Strap_01_Nm.dds"},
+	{"Characters/US/US_Textures/ghillie suit_N", "ghillie_suit_N.dds"},
+	{"Characters/RUS/RUS_Textures/Glove_Nm", "Glove_Nm.dds"},
+	{"Characters/RUS/RUS_Textures/leather_Nm", "leather_Nm.dds"},
+}
+
+func fppPartArms(c *fppCtx, out, repo string) ([]fppOut, error) {
+	var files []fppOut
+	var rus []*fppSub
+	if sk, err := c.armGeometry(); err == nil {
+		rus = sk
+	}
+	for _, set := range fppArmSets {
+		c.mu.Lock()
+		data, err := fppGlbOf(c.store, set.stem)
+		c.mu.Unlock()
+		if err != nil {
+			return nil, fmt.Errorf("arms %s: %w", set.id, err)
+		}
+		subs, err := fppGlbGeometry(data, "arms", c.sk, -1, -1, false)
+		if err != nil {
+			return nil, fmt.Errorf("arms %s: %w", set.id, err)
+		}
+		fppSetStem(subs, set.stem)
+		if c.orig != nil {
+			dir := filepath.Join(out, "common", "fpp", "arms_"+set.id)
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return nil, err
+			}
+			drawn, total, err := c.orig.writePack(dir, subs)
+			if err != nil {
+				return nil, err
+			}
+			fmt.Printf("arms %s: orig draws %d of %d subsets\n", set.id, drawn, total)
+		}
+		tris, verts := 0, 0
+		for _, s := range subs {
+			tris += s.tris()
+			verts += len(s.pos) / 3
+		}
+		if set.triangles != 0 && (tris != set.triangles || len(subs) != set.subsets) {
+			return nil, fmt.Errorf("arms %s: %d subsets / %d triangles, expected %d / %d", set.id, len(subs), tris, set.subsets, set.triangles)
+		}
+		enc := fppEncodeGeometry(nil, subs, c.sk, nil)
+		dir := "common/fpp/arms_" + set.id + "/"
+		files = append(files, fppOut{dir + "geometry.json", enc["geometry.json"]}, fppOut{dir + "geometry.bin", enc["geometry.bin"]})
+		// bind-pose check against the weapon rig: both sets are skinned by the same inverse binds, so the bounding boxes of the bind-pose positions must overlap closely
+		var sb strings.Builder
+		fmt.Fprintf(&sb, "# fpp arms %s\n\nGenerated by `bc2export fpp --only arms` from the game folder's `%s` (lod 0, ZOnly pass excluded), skinned to the shared ske01 skeleton (the lod bone map is checked hash by hash against it).\n\n", set.id, set.stem)
+		fmt.Fprintf(&sb, "%d subsets, %d vertices, %d triangles. Used by the client when the local player's team + kit select this set (client/fpp-arms.js); RUS Standard stays in every weapon pack.\n\n", len(subs), verts, tris)
+		sb.WriteString("| subset | shader reference | vertices | triangles | uv arrays |\n|---|---|---|---|---|\n")
+		for _, s := range subs {
+			names := append([]string{}, s.uvNames...)
+			sort.Strings(names)
+			fmt.Fprintf(&sb, "| %s | `%s` | %d | %d | %s |\n", s.name, s.shader, len(s.pos)/3, s.tris(), strings.Join(names, ", "))
+		}
+		lo, hi := fppBox(subs)
+		fmt.Fprintf(&sb, "\nBind-pose bounding box (model space, m): min %.3f %.3f %.3f, max %.3f %.3f %.3f.\n", lo[0], lo[1], lo[2], hi[0], hi[1], hi[2])
+		if rus != nil {
+			rl, rh := fppBox(rus)
+			fmt.Fprintf(&sb, "RUS Standard arms (the weapon packs' own): min %.3f %.3f %.3f, max %.3f %.3f %.3f.\n", rl[0], rl[1], rl[2], rh[0], rh[1], rh[2])
+		}
+		files = append(files, fppOut{"common/PROVENANCE-fpp-arms_" + set.id + ".md", []byte(sb.String())})
+		fmt.Printf("arms %s: %d subsets, %d vertices, %d triangles\n", set.id, len(subs), verts, tris)
+		for _, s := range subs {
+			fmt.Printf("  %-24s %-90s %5d v %5d t uv %v\n", s.name, s.shader, len(s.pos)/3, s.tris(), s.uvNames)
+		}
+		fmt.Printf("  bbox us %.3f %.3f %.3f .. %.3f %.3f %.3f\n", lo[0], lo[1], lo[2], hi[0], hi[1], hi[2])
+		if rus != nil {
+			rl, rh := fppBox(rus)
+			fmt.Printf("  bbox rus %.3f %.3f %.3f .. %.3f %.3f %.3f\n", rl[0], rl[1], rl[2], rh[0], rh[1], rh[2])
+		}
+	}
+	var tb strings.Builder
+	tb.WriteString("# fpp arm textures\n\nGenerated by `bc2export fpp --only arms` from the game folder (ITexture entries, DDS decode). The normal maps the first-person arm pixel shaders sample; decode (DXT1 = .xy, DXT5nm = .wy), UV set and tile are game code (client/weapon-materials.js). Served at /map/fpp/arm_textures/.\n\n| file | game path | FourCC | mips | bytes | sha256 |\n|---|---|---|---|---|---|\n")
+	for _, t := range fppArmTextures {
+		c.mu.Lock()
+		d, err := c.ddsOf(t.game)
+		c.mu.Unlock()
+		if err != nil {
+			return nil, fmt.Errorf("arm texture %s: %w", t.game, err)
+		}
+		if len(d) < 128 || string(d[:4]) != "DDS " {
+			return nil, fmt.Errorf("arm texture %s: not a DDS", t.game)
+		}
+		files = append(files, fppOut{"common/fpp/arm_textures/" + t.file, d})
+		fmt.Fprintf(&tb, "| %s | %s | %s | %d | %d | %s |\n", t.file, t.game, d[84:88], binary.LittleEndian.Uint32(d[28:]), len(d), sha256Of(d))
+		fmt.Printf("arm texture %-24s %s %d bytes\n", t.file, d[84:88], len(d))
+	}
+	files = append(files, fppOut{"common/PROVENANCE-fpp-arm_textures.md", []byte(tb.String())})
+	return files, nil
+}
+
+func fppBox(subs []*fppSub) (lo, hi [3]float64) {
+	lo = [3]float64{math.Inf(1), math.Inf(1), math.Inf(1)}
+	hi = [3]float64{math.Inf(-1), math.Inf(-1), math.Inf(-1)}
+	for _, s := range subs {
+		for i := 0; i+2 < len(s.pos); i += 3 {
+			for k := 0; k < 3; k++ {
+				v := float64(s.pos[i+k])
+				lo[k], hi[k] = math.Min(lo[k], v), math.Max(hi[k], v)
+			}
+		}
+	}
+	return
+}

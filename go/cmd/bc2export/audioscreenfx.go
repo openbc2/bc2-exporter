@@ -1,0 +1,163 @@
+package main
+
+// The screen-fx pack (port of scripts/build-screen-fx-assets.js): data/common/screen-fx/ = the first-person damage effect assets
+// of the original (client only).
+//   blood-spatter.bin          Systems/PostProcess/BloodSpatter (512x512 DXT5, 1 mip) decoded to raw RGBA8 (row 0 = top row of the file)
+//   health-critical.opus       Opus (96k) of Sound/UI/Health_Critical_01_Wave.wav (the LowHealth BypassSound; played once, not looped)
+//   backdraft-handgrenade.opus Opus of Sound/Explosions/Backdraft/Backdraft_01_Wave.wav (the PreExplosion BypassSound; played once)
+//   manifest.json, PROVENANCE.md (+ common/PROVENANCE-screen-fx.md, the copy next to the other provenance files)
+// The sources come from the game archives and are pinned by bytes + sha256 (the values of the JS builder).
+
+import (
+	"encoding/binary"
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+)
+
+func init() {
+	registerAudioPack(audioPack{name: "screen-fx", dir: "common/screen-fx", build: buildScreenFx, extra: []string{"common/PROVENANCE-screen-fx.md"}})
+}
+
+type rgbaImage struct {
+	w, h int
+	pix  []byte
+}
+
+func rgb565f(v uint16) [3]float64 {
+	return [3]float64{float64((v>>11)&31) * 255 / 31, float64((v>>5)&63) * 255 / 63, float64(v&31) * 255 / 31}
+}
+
+func jsRound(x float64) byte { return byte(math.Floor(x + 0.5)) }
+
+// decodeDxt5 is decodeDxt5(buf) of the JS builder: strict header check, interpolated alpha, 4-colour mode for the colour block.
+func decodeDxt5(buf []byte) (*rgbaImage, error) {
+	if len(buf) < 128 || string(buf[:4]) != "DDS " {
+		return nil, fmt.Errorf("blood: not a DDS")
+	}
+	h, w := int(binary.LittleEndian.Uint32(buf[12:])), int(binary.LittleEndian.Uint32(buf[16:]))
+	if cc := string(buf[0x54:0x58]); cc != "DXT5" {
+		return nil, fmt.Errorf("blood: fourCC %s, expected DXT5", cc)
+	}
+	if w%4 != 0 || h%4 != 0 || len(buf) < 128+(w/4)*(h/4)*16 {
+		return nil, fmt.Errorf("blood: unexpected size")
+	}
+	img := &rgbaImage{w, h, make([]byte, w*h*4)}
+	o := 128
+	for by := 0; by < h/4; by++ {
+		for bx := 0; bx < w/4; bx++ {
+			a0, a1 := float64(buf[o]), float64(buf[o+1])
+			al := []float64{a0, a1}
+			if a0 > a1 {
+				for i := 1; i < 7; i++ {
+					al = append(al, (float64(7-i)*a0+float64(i)*a1)/7)
+				}
+			} else {
+				for i := 1; i < 5; i++ {
+					al = append(al, (float64(5-i)*a0+float64(i)*a1)/5)
+				}
+				al = append(al, 0, 255)
+			}
+			var abits uint64
+			for i := 0; i < 6; i++ {
+				abits |= uint64(buf[o+2+i]) << (8 * i)
+			}
+			p0, p1 := rgb565f(binary.LittleEndian.Uint16(buf[o+8:])), rgb565f(binary.LittleEndian.Uint16(buf[o+10:]))
+			pal := [4][3]float64{p0, p1}
+			for k := 0; k < 3; k++ {
+				pal[2][k] = (2*p0[k] + p1[k]) / 3
+				pal[3][k] = (p0[k] + 2*p1[k]) / 3
+			}
+			cb := binary.LittleEndian.Uint32(buf[o+12:])
+			for py := 0; py < 4; py++ {
+				for px := 0; px < 4; px++ {
+					i := py*4 + px
+					c, a := pal[(cb>>(2*i))&3], al[(abits>>(3*i))&7]
+					d := ((by*4+py)*w + bx*4 + px) * 4
+					img.pix[d], img.pix[d+1], img.pix[d+2], img.pix[d+3] = jsRound(c[0]), jsRound(c[1]), jsRound(c[2]), jsRound(a)
+				}
+			}
+			o += 16
+		}
+	}
+	return img, nil
+}
+
+// jsFixed2 is Number(x.toFixed(2)) printed the way JS prints a number.
+func jsFixed2(x float64) string {
+	f, _ := strconv.ParseFloat(strconv.FormatFloat(x, 'f', 2, 64), 64)
+	return strconv.FormatFloat(f, 'f', -1, 64)
+}
+
+func buildScreenFx(a *audioCtx) ([]audioFile, error) {
+	const bloodPath = "Systems/PostProcess/BloodSpatter"
+	const waveRel = "Sound/UI/Health_Critical_01_Wave.wav"
+	const backRel = "Sound/Explosions/Backdraft/Backdraft_01_Wave.wav"
+	src, err := a.prepare([]apin{
+		apin{rel: waveRel},
+		apin{rel: backRel},
+	})
+	if err != nil {
+		return nil, err
+	}
+	dds, err := a.texDDS(bloodPath)
+	if err != nil {
+		return nil, err
+	}
+	tex, err := decodeDxt5(dds)
+	if err != nil {
+		return nil, err
+	}
+	wave, back := src[0], src[1]
+	// texture statistics of the PROVENANCE text (mean RGB, alpha min / max / mean)
+	n := tex.w * tex.h
+	var sum [3]float64
+	amin, amax, asum := 255, 0, 0.0
+	for i := 0; i < n; i++ {
+		for c := 0; c < 3; c++ {
+			sum[c] += float64(tex.pix[i*4+c])
+		}
+		v := int(tex.pix[i*4+3])
+		amin, amax, asum = min(amin, v), max(amax, v), asum+float64(v)
+	}
+	meanRgb := make([]string, 3)
+	for c := range sum {
+		meanRgb[c] = jsFixed2(sum[c] / float64(n))
+	}
+	bloodSrc, waveSrc, backSrc := "EXP/textures/"+bloodPath+".dds", "EXP/sound/wav/"+waveRel, "EXP/sound/wav/"+backRel
+	manifest := []byte(jsStringify(om("version", 1,
+		"bloodSpatter", om("file", "blood-spatter.bin", "width", tex.w, "height", tex.h, "format", "RGBA8", "rowOrder", "top-first", "source", bloodSrc),
+		"healthCritical", om("file", "health-critical.opus", "channels", wave.info.Channels, "sampleRate", wave.info.Rate, "source", waveSrc),
+		"backdraftHandGrenade", om("file", "backdraft-handgrenade.opus", "channels", back.info.Channels, "sampleRate", back.info.Rate, "source", backSrc)), 1) + "\n")
+	prov := bt(fmt.Sprintf(`# data/common/screen-fx provenance
+
+Generated by §bc2export audio --only screen-fx§ (bc2-exporter; deterministic, no timestamps). Derived data for the first-person damage effects (client/damage-fx.js, client/post-fx.js, client/sound-state.js). Served at §/map/screen-fx/<name>§.
+Sources: the game archives (EXP/<path> below = the path of the same file in the export tree). Nothing is compared with a pin; the sizes and hashes listed are measured in this run.
+
+- §blood-spatter.bin§: %dx%d raw RGBA8 decoded from §%s§ (DXT5, 1 mip; own decoder in the Go code). The original loads it by the name §Systems/PostProcess/BloodSpatter§ in the post-process renderer init (inferred).
+- §health-critical.opus§: Opus in Ogg (%s; source channels kept; played once, not looped) of the source WAV §%s§ (LowHealth BypassSound §Sound/UI/Health_Critical_01§, %d ch, %d Hz).
+- §backdraft-handgrenade.opus§: Opus in Ogg (same encoder settings, played once) of the source WAV §%s§ (PreExplosion BypassSound §Sound/Explosions/Backdraft/Backdraft_HandGrenade_01§, wave §Backdraft_01_Wave§, %d ch, %d Hz). Entered client-side by an incoming grenade.
+- Texture content (measured at build time): mean RGB %s; alpha min %d max %d mean %s.
+
+| file | bytes | sha256 | source |
+|---|---|---|---|
+| health-critical.opus | %d | %s | Opus of the WAV below |
+| backdraft-handgrenade.opus | %d | %s | Opus of Backdraft_01_Wave.wav |
+| Backdraft_01_Wave.wav | %d | %s | %s |
+| BloodSpatter.dds | %d | %s | %s |
+| Health_Critical_01_Wave.wav | %d | %s | %s |
+`, tex.w, tex.h, bloodSrc, audioEnc, waveSrc, wave.info.Channels, wave.info.Rate, backSrc, back.info.Channels, back.info.Rate,
+		strings.Join(meanRgb, " / "), amin, amax, jsFixed2(asum/float64(n)),
+		len(wave.opus), sha256Hex(wave.opus), len(back.opus), sha256Hex(back.opus),
+		len(back.wav), sha256Hex(back.wav), backSrc, len(dds), sha256Hex(dds), bloodSrc, len(wave.wav), sha256Hex(wave.wav), waveSrc))
+	dir := audioDir("screen-fx")
+	return []audioFile{
+		{dir + "/blood-spatter.bin", tex.pix},
+		{dir + "/health-critical.opus", wave.opus},
+		{dir + "/backdraft-handgrenade.opus", back.opus},
+		{dir + "/manifest.json", manifest},
+		{dir + "/PROVENANCE.md", []byte(prov)},
+		{"common/PROVENANCE-screen-fx.md", []byte(prov)},
+	}, nil
+}

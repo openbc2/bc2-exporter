@@ -1,0 +1,6 @@
+internal/opusenc uses github.com/kazzmir/opus-go v1.7.0 (commit bc2aa842b45aaa82636296012c04c4782b8df7c3, BSD 3-Clause,
+LICENSE-opus-go), a ccgo transpilation of libopus 1.6.1 (float build, FLOAT_APPROX). libopus is BSD-licensed
+(Copyright 2001-2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell,
+Mark Borgerding, Erik de Castro Lopo and contributors; full text https://opus-codec.org/license/ and in the module's
+transpiled sources). cbuf.go is copied from the module; encoder.go is adapted from its opus/encoder.go.
+Float build, yet checked 2026-11-21: the 81 WAVs of the first audio packs encode to identical bytes on windows/amd64 and darwin/arm64 (Mac mini M-series).

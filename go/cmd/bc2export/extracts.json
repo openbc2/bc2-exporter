@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sets": [
+    {
+      "name": "winter-sounds",
+      "dir": "common/fx",
+      "manifest": "winter-sounds.json",
+      "template_key": "alarm",
+      "rows": [
+        {"kind": "wave", "src": "Sound/Ambients/Local_Ambients/MP_07/MP07_Ambient_Snow_Industry_01_Wave", "out": "waves/Ambients__Local_Ambients__MP_07__MP07_Ambient_Snow_Industry_01_Wave.opus", "mix": "stereo"},
+        {"kind": "wave", "src": "Sound/Ambients/Local_Ambients/SP_04/SP04_Ambient_Snow_Field_01_Wave", "out": "waves/Ambients__Local_Ambients__SP_04__SP04_Ambient_Snow_Field_01_Wave.opus", "mix": "stereo"},
+        {"kind": "wave", "src": "Sound/Ambients/Local_Ambients/SP_04/SP04_Ambient_Snow_Mountain_Foot_01_Wave", "out": "waves/Ambients__Local_Ambients__SP_04__SP04_Ambient_Snow_Mountain_Foot_01_Wave.opus", "mix": "stereo"},
+        {"kind": "wave", "src": "Sound/Ambients/Local_Ambients/SP_04/SP04_Ambient_Snow_Storm_01_Wave", "out": "waves/Ambients__Local_Ambients__SP_04__SP04_Ambient_Snow_Storm_01_Wave.opus", "mix": "stereo"},
+        {"kind": "wave", "src": "Sound/Big_World/Snow/Big_World_Snow_Wind/*", "out": "waves/", "mix": "stereo"},
+        {"kind": "wave", "src": "Sound/UI/Game_Conquest_CriticalTicketLevel_Wave", "out": "waves/UI__Game_Conquest_CriticalTicketLevel_Wave.opus", "mix": "stereo", "template": "Sound/SimpleSound"}
+      ]
+    },
+    {
+      "name": "snow-textures",
+      "level": "mp_007",
+      "dir": "weather/snow",
+      "manifest": "snow-textures.json",
+      "notes": "MP_007 snow ground textures as DDS (same writer as terrain_textures: itexture.ToDDS); format / width / mips as in terrain.json textures, game_path = the ITexture resource of the level archives. Use: MP007_Snow02 (R grey detail, B sparse sparkle), MP007_SnowDunes_C (L8 dunes brightness), MP007_Occlusion (L8 whole-map tint map), SnowRough3_C / SnowGrass_C / SnowRoad_C (layer albedos), SnowSparkle_RGBM (road-decal sparkle), Snow_Trash_01_C (object snow: rgb colour, a grain) and Snow_TrashMask_01 (object snow: r patches), both bound as sRGB by the DX11 object programs.",
+      "rows": [
+        {"kind": "texture", "src": "MP007_Snow02", "out": "MP007_Snow02.dds"},
+        {"kind": "texture", "src": "MP007_SnowDunes_C", "out": "MP007_SnowDunes_C.dds"},
+        {"kind": "texture", "src": "MP007_SnowRough3_C", "out": "MP007_SnowRough3_C.dds"},
+        {"kind": "texture", "src": "MP007_SnowGrass_C", "out": "MP007_SnowGrass_C.dds"},
+        {"kind": "texture", "src": "MP007_SnowRoad_C", "out": "MP007_SnowRoad_C.dds"},
+        {"kind": "texture", "src": "MP007_SnowSparkle_RGBM", "out": "MP007_SnowSparkle_RGBM.dds"},
+        {"kind": "texture", "src": "MP007_Occlusion", "out": "MP007_Occlusion.dds"},
+        {"kind": "texture", "src": "Snow_Trash_01_C", "out": "Snow_Trash_01_C.dds"},
+        {"kind": "texture", "src": "Snow_TrashMask_01", "out": "Snow_TrashMask_01.dds"}
+      ]
+    }
+  ]
+}

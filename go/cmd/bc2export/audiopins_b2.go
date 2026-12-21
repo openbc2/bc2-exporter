@@ -1,0 +1,71 @@
+package main
+
+// Source list of the grenade pack (port of scripts/build-grenade-audio.js): root (E = sound/wav/Sound of the game archives, B = the small-explosion
+// opus files of the world-sounds pack, <world>/sounds/) and rel, in the order of the JS builder's table.
+
+const b2GrenadePinText = `
+E Weapons/Handheld/US_hgr_M67/US_hgr_m67_1P_FireStart_Wave.wav
+E Weapons/Handheld/US_hgr_M67/US_hgr_m67_1P_FireRelease_Wave.wav
+E Weapons/Handheld/US_hgr_M67/US_hgr_m67_3P_FireRelease_Wave.wav
+E MAOISM/Special_Objects/Hand_Grenade/Hand_Grenade_Impact_Hard_01_Wave.wav
+E MAOISM/Special_Objects/Hand_Grenade/Hand_Grenade_Impact_Hard_02_Wave.wav
+E MAOISM/Special_Objects/Hand_Grenade/Hand_Grenade_Impact_Hard_03_Wave.wav
+E MAOISM/Special_Objects/Hand_Grenade/Hand_Grenade_Impact_Soft_01_Wave.wav
+E MAOISM/Special_Objects/Hand_Grenade/Hand_Grenade_Impact_Soft_02_Wave.wav
+E MAOISM/Bullet_Impacts/Bullet_Impact_Metal_Hollow_01_Wave.wav
+E MAOISM/Bullet_Impacts/Bullet_Impact_Metal_Hollow_02_Wave.wav
+E MAOISM/Bullet_Impacts/Bullet_Impact_Metal_Hollow_03_Wave.wav
+E MAOISM/Bullet_Impacts/Bullet_Impact_Metal_Hollow_04_Wave.wav
+E MAOISM/Melee_impacts/Melee_impact_wood_01_Wave.wav
+E MAOISM/Melee_impacts/Melee_impact_wood_02_Wave.wav
+E MAOISM/Melee_impacts/Melee_impact_wood_03_Wave.wav
+E MAOISM/Melee_impacts/Melee_impact_wood_04_Wave.wav
+E MAOISM/Melee_impacts/Melee_impact_wood_05_Wave.wav
+B Explosions__Distant__Explosion_Small_Distant_1_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_2_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_3_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_4_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_5_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_6_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_7_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_8_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_9_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_10_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_11_Wave.opus
+B Explosions__Distant__Explosion_Small_Distant_12_Wave.opus
+B Explosions__Far__Explosion_Small_Far_01_Wave.opus
+B Explosions__Far__Explosion_Small_Far_02_Wave.opus
+B Explosions__Far__Explosion_Small_Far_03_Wave.opus
+B Explosions__Far__Explosion_Small_Far_04_Wave.opus
+B Explosions__Far__Explosion_Small_Far_05_Wave.opus
+B Explosions__Far__Explosion_Small_Far_06_Wave.opus
+B Explosions__Close__Explosion_Small_Close_1_Wave.opus
+B Explosions__Close__Explosion_Small_Close_2_Wave.opus
+B Explosions__Close__Explosion_Small_Close_3_Wave.opus
+B Explosions__Close__Explosion_Small_Close_4_Wave.opus
+B Explosions__Close__Explosion_Small_Close_5_Wave.opus
+B Explosions__Close__Explosion_Small_Close_6_Wave.opus
+B Explosions__Close__Explosion_Small_Close_7_Wave.opus
+B Explosions__Close__Explosion_Small_Close_8_Wave.opus
+B Explosions__Close__Explosion_Small_Close_9_Wave.opus
+E Explosions/Far/Explosion_Big_Far_01_Wave.wav
+E Explosions/Far/Explosion_Big_Far_02_Wave.wav
+E Explosions/Far/Explosion_Big_Far_03_Wave.wav
+E Explosions/Far/Explosion_Big_Far_04_Wave.wav
+E Explosions/Far/Explosion_Big_Far_05_Wave.wav
+E Explosions/Far/Explosion_Big_Far_06_Wave.wav
+E Explosions/Far/Explosion_Big_Far_07_Wave.wav
+E Explosions/Far/Explosion_Big_Far_08_Wave.wav
+E Explosions/Far/Explosion_Big_Far_09_Wave.wav
+E Explosions/Far/Explosion_Big_Far_10_Wave.wav
+E Explosions/Distant/Explosion_Big_Distant_1_wave.wav
+E Explosions/Distant/Explosion_Big_Distant_2_wave.wav
+E Explosions/Distant/Explosion_Big_Distant_3_wave.wav
+E Explosions/Distant/Explosion_Big_Distant_4_wave.wav
+E Explosions/Distant/Explosion_Big_Distant_5_Wave.wav
+E Explosions/Distant/Explosion_Big_Distant_6_Wave.wav
+E Explosions/Distant/Explosion_Big_Distant_7_Wave.wav
+E Explosions/Distant/Explosion_Big_Distant_8_Wave.wav
+E Explosions/Distant/Explosion_Big_Distant_9_Wave.wav
+E Explosions/Distant/Explosion_Big_Distant_10_Wave.wav
+`

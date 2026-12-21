@@ -1,0 +1,24 @@
+# Test the exporter on the two played platforms, then check that no reverse-engineering traces crept in.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  # go vet is left out: it reports known unsafe.Pointer notes in internal/opusenc (exit 1).
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go/go.mod
+      - name: Test
+        working-directory: go
+        run: go test ./...
+      - name: No original-exe RE traces (cite re:Sxxxx)
+        run: bash tools/re-guard.sh

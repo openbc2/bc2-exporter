@@ -1,0 +1,1719 @@
+{
+ "_schema": [
+  "Hand-written weapon rows (plan docs/reports/PLAN-weapon-generators.md section 1). One row per weapon; generators read this file, nothing here is derived.",
+  "id: lower-case weapon id, the key of weapon-ballistics.js / weapon-optics.js / GAME_CONFIG.weapons.",
+  "dbxDir: directory under dbx/Objects/Weapons/Handheld. dbxMain (optional): main dbx file name (without .dbx.json) when it differs from dbxDir (SPAS-12).",
+  "slot: explicit integer = index in GAME_CONFIG.loadout (the wire slot, hashed order). Append-only; never derive from file or alphabetical order.",
+  "kits: kit ids that may carry the weapon as a primary. kitRank (optional): { <kit>: n } position in that kit's primaries (0 = default); kits sorted by it must reproduce GAME_CONFIG.kits[*].primaries.",
+  "sidearm: true = the weapon every kit carries as sidearm (not listed in kits). sidearmRank (optional, integer): position in the sidearm list (0 = default sidearm of every kit); absent = after the ranked ones, in slot order. Slots stay append-only whatever the rank (gameplay 79: M9 rank 0, MP-443 rank 1, as the original).",
+  "fpp: first-person pack facts = the DISCOVER row of scripts/build-fpp-weapon.js (archive file name, arms, clipDirs, extraClips, meshDirs, jsonClips, dbxFiles, scopedPair). scopedPair: true = the sight-variant zoom-clip pair (<id>_scoped archive) is discoverable; dbxFiles: main + scope dbx files in pinned order (M24). The PKM row has an `fpp` holding only scopedPair (no archive = legacy pack, no DISCOVER entry). For m60 / hk416 / aks74u / mp443 the archive name is taken from the hand-pinned WEAPONS entry.",
+  "rules: values the dbx does not give, copied from GAME_CONFIG.weapons as of gameplay 74 (rangeM, headMultiplier, pellets, pelletConeDeg, reloadTicks / reloadRefillTicks / reload for the SPAS-12 shell rule, bolt for the M24; reloadRefillTicks of the MP-443 = 113, the hand value rounded up, derived is 112).",
+  "present: presentation overrides as of today: label (client/weapon-select.js WEAPON_NAMES), soundKey (client/weapon-audio.js SOUND_KEY), soundPitch (optional: BasePitch of a wave borrowed from another weapon, UZI = SCAR x1.45), crosshair {kind, scaleMin, scaleMax} (client/crosshair.js CROSSHAIR_TABLE), adsFov (client/camera-fov.js fpAdsFovByWeapon), runClass (client/camera-sway.js WEAPON_RUN_CLASS; absent for the M24, which has none: swayWeaponClass falls back to ar), modelAlias (3P model key, client/avatar.js MODEL_ALIAS).",
+  "materials (optional): per-weapon facts of scripts/build-weapon-materials.js. own:false = legacy weapon with no per-weapon recipe entry (PKM / M60 / HK416 / AKS74u). id / short = recipe id and texture-key short (defaults: short = last _ segment of dbxDir, id = short in lower case). list = the materials listed, in order (default: the 1P materials with an OcRGB texture whose name is metal / plastic / composite / rubber; the skipped ones are printed as NOTE by build-weapon-materials.js --check). order = position in the generated tables (keeps today's file byte-identical; a new row omits it).",
+  "hipExempt (fpp, optional): `<clip>/first` / `<clip>/last` endpoints exempt from the 1 cm / 6 cm hip-pose gate of build-fpp-weapon (RPG-7 reload starts lowered). User accepted 2026-11-20 for the 1P_Reload of US_shg_Remington870MCS (57.7 cm) and BU_shg_Neostead (53.7 cm); the idle / IK clips stay gated. dbxFiring (optional): the Firing dbx stem when it is not <dbxMain ?? dbxDir>_Firing (build-ammo-pickup.js): VSS `_FiringAuto`, QJY88 `MEC_Img_QJY88_Firing` (original typo)."
+ ],
+ "weapons": [
+  {
+   "id": "ru_lmg_pkm",
+   "dbxDir": "RU_lmg_PKM",
+   "slot": 0,
+   "kits": [
+    "support"
+   ],
+   "kitRank": {
+    "support": 0
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "PKM",
+    "soundKey": "PKM",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 12,
+    "runClass": "pkm"
+   },
+   "fpp": {
+    "scopedPair": true
+   },
+   "materials": {
+    "own": false,
+    "list": [
+     "BrushedMetal",
+     "Fabrics",
+     "Ammo"
+    ],
+    "order": 0
+   }
+  },
+  {
+   "id": "bu_lmg_m60",
+   "dbxDir": "BU_lmg_M60",
+   "slot": 1,
+   "kits": [
+    "support"
+   ],
+   "kitRank": {
+    "support": 1
+   },
+   "fpp": {
+    "archive": "bu_lmg_m60-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "M60",
+    "soundKey": "M60",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "m60"
+   },
+   "materials": {
+    "own": false,
+    "list": [
+     "BU_lmg_M60_Mesh_BrushedMetal",
+     "Fabrics",
+     "Plastic",
+     "Ammo"
+    ],
+    "order": 1
+   }
+  },
+  {
+   "id": "ul_rif_hk416",
+   "dbxDir": "UL_rif_HK416",
+   "slot": 2,
+   "kits": [
+    "assault"
+   ],
+   "kitRank": {
+    "assault": 0
+   },
+   "fpp": {
+    "archive": "ul_rif_hk416-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "HK416",
+    "soundKey": "M416",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "ar"
+   },
+   "materials": {
+    "own": false,
+    "list": [
+     "BrushedMetal",
+     "FlatMetal",
+     "plastic",
+     "Ammo"
+    ],
+    "order": 2
+   }
+  },
+  {
+   "id": "ru_rif_aks74u",
+   "dbxDir": "RU_rif_AKS74u",
+   "slot": 3,
+   "kits": [
+    "demolition"
+   ],
+   "kitRank": {
+    "demolition": 2
+   },
+   "fpp": {
+    "archive": "ru_rif_aks74u-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "AKS74u",
+    "soundKey": "AKS74u",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 15,
+    "runClass": "smg"
+   },
+   "materials": {
+    "own": false,
+    "list": [
+     "bruchedMetal",
+     "metal",
+     "plastic",
+     "Ammo"
+    ],
+    "order": 3
+   }
+  },
+  {
+   "id": "ru_hg_mp443grach",
+   "dbxDir": "RU_hg_MP443Grach",
+   "sidearm": true,
+   "slot": 4,
+   "kits": [],
+   "fpp": {
+    "archive": "ru_hg_mp443grach-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {
+    "rangeM": 100,
+    "reloadRefillTicks": 113
+   },
+   "present": {
+    "label": "MP-443",
+    "soundKey": "MP443",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 25,
+    "runClass": "hgr"
+   },
+   "materials": {
+    "id": "grach",
+    "short": "Grach",
+    "order": 6
+   },
+   "sidearmRank": 1
+  },
+  {
+   "id": "bu_smg_ump",
+   "dbxDir": "BU_smg_UMP",
+   "slot": 5,
+   "kits": [
+    "demolition"
+   ],
+   "kitRank": {
+    "demolition": 3
+   },
+   "fpp": {
+    "archive": "bu_smg_ump-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "UMP",
+    "soundKey": "UMP",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 15,
+    "runClass": "smg"
+   },
+   "materials": {
+    "id": "ump",
+    "short": "Ump",
+    "order": 4
+   }
+  },
+  {
+   "id": "ul_rif_fnscarl",
+   "dbxDir": "UL_rif_FNSCARL",
+   "slot": 6,
+   "kits": [
+    "demolition"
+   ],
+   "kitRank": {
+    "demolition": 1
+   },
+   "fpp": {
+    "archive": "ul_rif_fnscarl-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "SCAR-L",
+    "soundKey": "SCAR",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 15,
+    "runClass": "smg"
+   },
+   "materials": {
+    "id": "scar",
+    "short": "Scar",
+    "order": 7
+   }
+  },
+  {
+   "id": "mec_rif_9a91",
+   "dbxDir": "MEC_rif_9A91",
+   "slot": 7,
+   "kits": [
+    "demolition"
+   ],
+   "kitRank": {
+    "demolition": 0
+   },
+   "fpp": {
+    "archive": "mec_rif_9a91-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "9A-91",
+    "soundKey": "9A91",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 15,
+    "runClass": "smg"
+   },
+   "materials": {
+    "id": "a91",
+    "short": "9a91",
+    "order": 5
+   }
+  },
+  {
+   "id": "ul_shg_spas12",
+   "dbxDir": "UL_shg_SPAS12",
+   "dbxMain": "UL_shg_SPAS-12",
+   "slot": 8,
+   "kits": [
+    "assault",
+    "demolition",
+    "support",
+    "recon"
+   ],
+   "kitRank": {
+    "assault": 1,
+    "demolition": 4,
+    "support": 3,
+    "recon": 2
+   },
+   "fpp": {
+    "archive": "ul_shg_spas-12-00.fbrb",
+    "arms": "rus-standard",
+    "jsonClips": {
+     "dir": "Animations/Weapons/Handheld/UL_shg_SPAS12/1P",
+     "clips": [
+      [
+       "1P_BoltAction",
+       "1P_BoltAction"
+      ],
+      [
+       "1P_ShellReload",
+       "1P_Reload"
+      ],
+      [
+       "1P_ShellIn",
+       "1P_Reload_in"
+      ],
+      [
+       "1P_ShellOut",
+       "1P_Reload_out"
+      ]
+     ]
+    }
+   },
+   "rules": {
+    "rangeM": 100,
+    "headMultiplier": 2.5,
+    "pellets": 12,
+    "pelletConeDeg": 3,
+    "reloadTicks": 47,
+    "reloadRefillTicks": 47,
+    "reload": {
+     "type": "shell",
+     "startTicks": 4,
+     "shellTicks": 43,
+     "endTicks": 60
+    }
+   },
+   "variants": {
+    "slug": {
+     "dbxMain": "UL_shg_SPAS-12_Slug",
+     "headMultiplier": 3.25
+    }
+   },
+   "present": {
+    "label": "SPAS-12",
+    "soundKey": "NS2000",
+    "crosshair": {
+     "kind": "shotgun",
+     "scaleMin": 2.5,
+     "scaleMax": 2.5
+    },
+    "adsFov": 20,
+    "runClass": "ar",
+    "modelAlias": "ul_shg_spas-12"
+   },
+   "materials": {
+    "id": "spas",
+    "short": "Spas",
+    "list": [
+     "FlatMetal",
+     "BrushedMetal",
+     "Plastic"
+    ],
+    "order": 8
+   }
+  },
+  {
+   "id": "us_sni_m24",
+   "dbxDir": "US_sni_M24",
+   "slot": 9,
+   "kits": [
+    "recon"
+   ],
+   "kitRank": {
+    "recon": 0
+   },
+   "fpp": {
+    "archive": "us_sni_m24-00.fbrb",
+    "arms": "rus-standard",
+    "clipDirs": [
+     "US_sni_M24",
+     "Scope"
+    ],
+    "extraClips": [
+     [
+      "1P_BoltAction",
+      "1p_boltaction"
+     ]
+    ],
+    "meshDirs": [
+     "US_sni_M24",
+     "Scope"
+    ],
+    "scopedPair": true,
+    "dbxFiles": [
+     "US_sni_M24/US_sni_M24.dbx.json",
+     "US_sni_M24/US_sni_M24_Mesh.dbx.json",
+     "US_sni_M24/US_sni_M24_Firing.dbx.json",
+     "US_sni_M24/US_sni_M24_AnimTree_1P.dbx.json",
+     "Scope/Scope_Mesh.dbx.json"
+    ]
+   },
+   "rules": {
+    "rangeM": 100,
+    "headMultiplier": 3.25,
+    "bolt": {
+     "ticks": 99
+    }
+   },
+   "present": {
+    "label": "M24",
+    "soundKey": "M24",
+    "crosshair": {
+     "kind": "sniper",
+     "scaleMin": 1,
+     "scaleMax": 3
+    },
+    "adsFov": 10
+   },
+   "materials": {
+    "id": "m24",
+    "short": "M24",
+    "list": [
+     "BrushedMetal",
+     "FlatMetal",
+     "Composite",
+     "Rubber"
+    ],
+    "order": 9
+   }
+  },
+  {
+   "id": "us_hg_m9beretta",
+   "dbxDir": "US_hg_M9Beretta",
+   "sidearm": true,
+   "slot": 10,
+   "kits": [],
+   "fpp": {
+    "archive": "us_hg_m9beretta-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "M9",
+    "soundKey": "M9",
+    "runClass": "hgr"
+   },
+   "materials": {
+    "id": "m9",
+    "short": "M9Beretta",
+    "order": 10
+   },
+   "sidearmRank": 0
+  },
+  {
+   "id": "bu_lmg_mg36",
+   "dbxDir": "BU_lmg_MG36",
+   "slot": 11,
+   "kits": [
+    "support"
+   ],
+   "kitRank": {
+    "support": 2
+   },
+   "fpp": {
+    "archive": "bu_lmg_mg36-00.fbrb",
+    "arms": "rus-standard",
+    "clipDirs": [
+     "BU_lmg_MG36",
+     "Scope"
+    ],
+    "meshDirs": [
+     "BU_lmg_MG36",
+     "Scope"
+    ]
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "MG36",
+    "soundKey": "MG36",
+    "runClass": "pkm",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    }
+   },
+   "materials": {
+    "id": "mg36",
+    "short": "MG36",
+    "order": 11
+   }
+  },
+  {
+   "id": "ru_sni_sv98",
+   "dbxDir": "RU_sni_SV98",
+   "slot": 12,
+   "kits": [
+    "recon"
+   ],
+   "kitRank": {
+    "recon": 1
+   },
+   "fpp": {
+    "archive": "ru_sni_sv98-00.fbrb",
+    "arms": "rus-standard",
+    "clipDirs": [
+     "RU_sni_SV98",
+     "Scope"
+    ],
+    "meshDirs": [
+     "RU_sni_SV98",
+     "Scope"
+    ],
+    "extraClips": [
+     [
+      "1P_BoltAction",
+      "1p_boltaction"
+     ]
+    ],
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100,
+    "headMultiplier": 3.25
+   },
+   "present": {
+    "label": "SV98",
+    "soundKey": "SV98",
+    "crosshair": {
+     "kind": "sniper",
+     "scaleMin": 1,
+     "scaleMax": 3
+    }
+   },
+   "materials": {
+    "id": "sv98",
+    "short": "SV98",
+    "order": 12
+   }
+  },
+  {
+   "id": "ru_at_rpg7",
+   "dbxDir": "RU_at_RPG7",
+   "slot": 13,
+   "kits": [],
+   "fpp": {
+    "archive": "ru_at_rpg7-00.fbrb",
+    "arms": "rus-standard",
+    "clipDirs": [
+     "RU_at_RPG7",
+     "Scope"
+    ],
+    "meshDirs": [
+     "RU_at_RPG7",
+     "Scope"
+    ],
+    "hipExempt": [
+     "1P_Reload/first"
+    ]
+   },
+   "present": {
+    "label": "RPG-7",
+    "ownFire": true
+   },
+   "materials": {
+    "id": "rpg7",
+    "short": "RPG7",
+    "order": 13
+   },
+   "rules": {
+    "rangeM": 100
+   }
+  },
+  {
+   "id": "bu_lmg_mg3",
+   "dbxDir": "BU_lmg_MG3",
+   "slot": 14,
+   "kits": [
+    "support"
+   ],
+   "kitRank": {
+    "support": 4
+   },
+   "fpp": {
+    "archive": "bu_lmg_mg3-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "MG3",
+    "soundKey": "MG3",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "pkm"
+   }
+  },
+  {
+   "id": "bu_smg_pp2000",
+   "dbxDir": "BU_smg_PP2000",
+   "slot": 15,
+   "kits": [
+    "demolition"
+   ],
+   "kitRank": {
+    "demolition": 5
+   },
+   "fpp": {
+    "archive": "bu_smg_pp2000-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "PP-2000",
+    "soundKey": "PP2000",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 15,
+    "runClass": "smg"
+   }
+  },
+  {
+   "id": "mec_hg_mp412rex",
+   "dbxDir": "MEC_hg_MP412rex",
+   "slot": 16,
+   "sidearm": true,
+   "kits": [],
+   "sidearmRank": 2,
+   "fpp": {
+    "archive": "mec_hg_mp412rex-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "MP412 Rex",
+    "soundKey": "MP412",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 25,
+    "runClass": "hgr"
+   }
+  },
+  {
+   "id": "ru_rgl_aek971",
+   "dbxDir": "RU_rgl_AEK971",
+   "slot": 17,
+   "kits": [
+    "assault"
+   ],
+   "kitRank": {
+    "assault": 2
+   },
+   "fpp": {
+    "archive": "ru_rgl_aek971-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "AEK-971",
+    "soundKey": "AEK971",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "us_rif_xm8c",
+   "dbxDir": "US_rif_XM8c",
+   "slot": 18,
+   "kits": [
+    "demolition"
+   ],
+   "kitRank": {
+    "demolition": 6
+   },
+   "fpp": {
+    "archive": "us_rif_xm8c-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "XM8 Compact",
+    "soundKey": "XM8C",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 15,
+    "runClass": "smg"
+   }
+  },
+  {
+   "id": "us_rif_xm8lmg",
+   "dbxDir": "US_rif_XM8lmg",
+   "slot": 19,
+   "kits": [
+    "support"
+   ],
+   "kitRank": {
+    "support": 5
+   },
+   "fpp": {
+    "archive": "us_rif_xm8lmg-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "XM8 LMG",
+    "soundKey": "XM8 LMG",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "pkm"
+   }
+  },
+  {
+   "id": "bu_rif_f2000",
+   "dbxDir": "BU_rif_F2000",
+   "slot": 20,
+   "kits": [
+    "assault"
+   ],
+   "kitRank": {
+    "assault": 3
+   },
+   "fpp": {
+    "archive": "bu_rif_f2000-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "F2000",
+    "soundKey": "F2000",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "bu_rif_mk14ebr",
+   "dbxDir": "BU_rif_Mk14EBR",
+   "slot": 21,
+   "kits": [
+    "assault",
+    "demolition",
+    "support",
+    "recon"
+   ],
+   "kitRank": {
+    "assault": 4,
+    "demolition": 7,
+    "support": 6,
+    "recon": 3
+   },
+   "fpp": {
+    "archive": "bu_rif_mk14ebr-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "Mk14 EBR",
+    "soundKey": "Mk14EBR",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 12,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "bu_smg_imiuzi",
+   "dbxDir": "BU_smg_IMIUZI",
+   "slot": 22,
+   "kits": [
+    "demolition"
+   ],
+   "kitRank": {
+    "demolition": 8
+   },
+   "fpp": {
+    "archive": "bu_smg_imiuzi-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "UZI",
+    "soundKey": "SCAR",
+    "soundPitch": 1.45,
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 20,
+    "runClass": "smg"
+   }
+  },
+  {
+   "id": "mec_rgl_steyraug",
+   "dbxDir": "MEC_rgl_SteyrAUG",
+   "slot": 23,
+   "kits": [
+    "assault"
+   ],
+   "kitRank": {
+    "assault": 5
+   },
+   "fpp": {
+    "archive": "mec_rgl_steyraug-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "AUG",
+    "soundKey": "AUG",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 15,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "ul_lmg_fnminimi",
+   "dbxDir": "UL_lmg_FNMinimi",
+   "slot": 24,
+   "kits": [
+    "support"
+   ],
+   "kitRank": {
+    "support": 7
+   },
+   "fpp": {
+    "archive": "ul_lmg_fnminimi-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "M249",
+    "soundKey": "M249",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 12,
+    "runClass": "pkm"
+   }
+  },
+  {
+   "id": "bu_sni_qby88",
+   "dbxDir": "BU_sni_QBY88",
+   "slot": 25,
+   "kits": [
+    "recon"
+   ],
+   "kitRank": {
+    "recon": 4
+   },
+   "fpp": {
+    "archive": "bu_sni_qby88-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true,
+    "clipDirs": [
+     "BU_sni_QBY88",
+     "Scope"
+    ],
+    "meshDirs": [
+     "BU_sni_QBY88",
+     "Scope"
+    ]
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "QBU-88",
+    "soundKey": "QBU88",
+    "crosshair": {
+     "kind": "sniper",
+     "scaleMin": 1,
+     "scaleMax": 3
+    },
+    "adsFov": 8
+   }
+  },
+  {
+   "id": "mec_sni_gol",
+   "dbxDir": "MEC_sni_GOL",
+   "slot": 26,
+   "kits": [
+    "recon"
+   ],
+   "kitRank": {
+    "recon": 5
+   },
+   "fpp": {
+    "archive": "mec_sni_gol-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true,
+    "clipDirs": [
+     "MEC_sni_GOL",
+     "Scope"
+    ],
+    "meshDirs": [
+     "MEC_sni_GOL",
+     "Scope"
+    ],
+    "extraClips": [
+     [
+      "1P_BoltAction",
+      "1p_boltaction"
+     ]
+    ]
+   },
+   "rules": {
+    "rangeM": 100,
+    "headMultiplier": 3.25
+   },
+   "present": {
+    "label": "GOL",
+    "soundKey": "GOL",
+    "crosshair": {
+     "kind": "sniper",
+     "scaleMin": 1,
+     "scaleMax": 3
+    },
+    "adsFov": 8
+   }
+  },
+  {
+   "id": "ul_sni_svu",
+   "dbxDir": "UL_sni_SVU",
+   "slot": 27,
+   "kits": [
+    "recon"
+   ],
+   "kitRank": {
+    "recon": 6
+   },
+   "fpp": {
+    "archive": "ul_sni_svu-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true,
+    "clipDirs": [
+     "UL_sni_SVU",
+     "Scope"
+    ],
+    "meshDirs": [
+     "UL_sni_SVU",
+     "Scope"
+    ]
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "SVU",
+    "soundKey": "SVU",
+    "crosshair": {
+     "kind": "sniper",
+     "scaleMin": 1,
+     "scaleMax": 3
+    },
+    "adsFov": 8
+   }
+  },
+  {
+   "id": "bu_rif_an94abakan",
+   "dbxDir": "BU_rif_AN94Abakan",
+   "slot": 28,
+   "kits": [
+    "assault"
+   ],
+   "kitRank": {
+    "assault": 6
+   },
+   "fpp": {
+    "archive": "bu_rif_an94abakan-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "AN-94",
+    "soundKey": "AN94",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "bu_rif_m16a2",
+   "dbxDir": "BU_rif_M16A2",
+   "slot": 29,
+   "kits": [
+    "assault"
+   ],
+   "kitRank": {
+    "assault": 7
+   },
+   "fpp": {
+    "archive": "bu_rif_m16a2-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "M16A2",
+    "soundKey": "M16k",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "ru_shg_saiga12",
+   "dbxDir": "RU_shg_Saiga12",
+   "slot": 30,
+   "kits": [
+    "assault",
+    "demolition",
+    "support",
+    "recon"
+   ],
+   "kitRank": {
+    "assault": 8,
+    "demolition": 9,
+    "support": 8,
+    "recon": 7
+   },
+   "fpp": {
+    "archive": "ru_shg_saiga12-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {
+    "rangeM": 100,
+    "headMultiplier": 2.5,
+    "pelletConeDeg": 3
+   },
+   "variants": {
+    "slug": {
+     "dbxMain": "RU_shg_Saiga12_Slug",
+     "headMultiplier": 2.1
+    }
+   },
+   "present": {
+    "label": "S20K",
+    "soundKey": "S20K",
+    "crosshair": {
+     "kind": "shotgun",
+     "scaleMin": 2.5,
+     "scaleMax": 2.5
+    },
+    "adsFov": 20,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "bu_sni_vssvintores",
+   "dbxDir": "BU_sni_VSSVintores",
+   "slot": 31,
+   "kits": [
+    "recon"
+   ],
+   "kitRank": {
+    "recon": 8
+   },
+   "dbxFiring": "BU_sni_VSSVintores_FiringAuto",
+   "fpp": {
+    "archive": "bu_sni_vssvintores-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true,
+    "clipDirs": [
+     "BU_sni_VSSVintores",
+     "Scope"
+    ],
+    "meshDirs": [
+     "BU_sni_VSSVintores",
+     "Scope"
+    ]
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "VSS",
+    "soundKey": "VSS",
+    "crosshair": {
+     "kind": "sniper",
+     "scaleMin": 1,
+     "scaleMax": 3
+    },
+    "adsFov": 8
+   }
+  },
+  {
+   "id": "mec_lmg_qjy88",
+   "dbxDir": "MEC_lmg_QJY88",
+   "slot": 32,
+   "kits": [
+    "support"
+   ],
+   "kitRank": {
+    "support": 9
+   },
+   "dbxFiring": "MEC_Img_QJY88_Firing",
+   "fpp": {
+    "archive": "mec_lmg_qjy88-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true,
+    "dbxFiles": [
+     "MEC_lmg_QJY88/MEC_lmg_QJY88_Mesh.dbx.json",
+     "MEC_lmg_QJY88/MEC_Img_QJY88_Firing.dbx.json",
+     "MEC_lmg_QJY88/MEC_Img_QJY88_Animtree1p.dbx.json"
+    ]
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "QJY-88",
+    "soundKey": "QJU88",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "pkm"
+   }
+  },
+  {
+   "id": "bu_sni_m95",
+   "dbxDir": "BU_sni_M95",
+   "slot": 33,
+   "kits": [
+    "recon"
+   ],
+   "kitRank": {
+    "recon": 9
+   },
+   "fpp": {
+    "archive": "bu_sni_m95-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true,
+    "clipDirs": [
+     "BU_sni_M95",
+     "Scope"
+    ],
+    "meshDirs": [
+     "BU_sni_M95",
+     "Scope"
+    ],
+    "extraClips": [
+     [
+      "1P_BoltAction",
+      "1p_boltaction"
+     ]
+    ]
+   },
+   "rules": {
+    "rangeM": 100
+   },
+   "present": {
+    "label": "M95",
+    "soundKey": "M95",
+    "crosshair": {
+     "kind": "sniper",
+     "scaleMin": 1,
+     "scaleMax": 3
+    },
+    "adsFov": 8
+   }
+  },
+  {
+   "id": "bu_shg_usas-12",
+   "dbxDir": "BU_shg_USAS-12",
+   "slot": 34,
+   "kits": [
+    "assault",
+    "demolition",
+    "support",
+    "recon"
+   ],
+   "kitRank": {
+    "assault": 9,
+    "demolition": 10,
+    "support": 10,
+    "recon": 10
+   },
+   "fpp": {
+    "archive": "bu_shg_usas-12-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {
+    "rangeM": 100,
+    "headMultiplier": 2.5,
+    "pelletConeDeg": 3
+   },
+   "variants": {
+    "slug": {
+     "dbxMain": "BU_shg_USAS-12_Slug",
+     "headMultiplier": 2.1
+    }
+   },
+   "present": {
+    "label": "USAS-12",
+    "soundKey": "S20K",
+    "crosshair": {
+     "kind": "shotgun",
+     "scaleMin": 2.5,
+     "scaleMax": 2.5
+    },
+    "adsFov": 20,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "us_shg_remington870mcs",
+   "dbxDir": "US_shg_Remington870MCS",
+   "slot": 35,
+   "kits": [
+    "assault",
+    "demolition",
+    "support",
+    "recon"
+   ],
+   "kitRank": {
+    "assault": 10,
+    "demolition": 11,
+    "support": 11,
+    "recon": 11
+   },
+   "fpp": {
+    "archive": "us_shg_remington870mcs-00.fbrb",
+    "arms": "rus-standard",
+    "extraClips": [
+     [
+      "1P_BoltAction",
+      "1p_boltaction"
+     ],
+     [
+      "1P_ShellIn",
+      "1p_reload_in"
+     ],
+     [
+      "1P_ShellOut",
+      "1p_reload_out"
+     ]
+    ],
+    "hipExempt": [
+     "1P_Reload/first",
+     "1P_Reload/last"
+    ]
+   },
+   "rules": {
+    "rangeM": 100,
+    "headMultiplier": 2.5,
+    "pelletConeDeg": 3
+   },
+   "variants": {
+    "slug": {
+     "dbxMain": "US_shg_870MCS_Slug",
+     "headMultiplier": 3.25
+    }
+   },
+   "present": {
+    "label": "870MCS",
+    "soundKey": "870MCS",
+    "crosshair": {
+     "kind": "shotgun",
+     "scaleMin": 2.5,
+     "scaleMax": 2.5
+    },
+    "adsFov": 20,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "bu_shg_neostead",
+   "dbxDir": "BU_shg_Neostead",
+   "slot": 36,
+   "kits": [
+    "assault",
+    "demolition",
+    "support",
+    "recon"
+   ],
+   "kitRank": {
+    "assault": 11,
+    "demolition": 12,
+    "support": 12,
+    "recon": 12
+   },
+   "fpp": {
+    "archive": "bu_shg_neostead-00.fbrb",
+    "arms": "rus-standard",
+    "extraClips": [
+     [
+      "1P_BoltAction",
+      "1p_boltaction"
+     ],
+     [
+      "1P_ShellIn",
+      "1p_reload_in"
+     ],
+     [
+      "1P_ShellOut",
+      "1p_reload_out"
+     ]
+    ],
+    "hipExempt": [
+     "1P_Reload/first",
+     "1P_Reload/last"
+    ]
+   },
+   "rules": {
+    "rangeM": 100,
+    "headMultiplier": 2.5,
+    "pelletConeDeg": 3,
+    "reloadTicks": 108,
+    "reloadRefillTicks": 108,
+    "reload": {
+     "type": "shell",
+     "startTicks": 76,
+     "shellTicks": 32,
+     "endTicks": 150
+    }
+   },
+   "variants": {
+    "slug": {
+     "dbxMain": "BU_shg_Neostead_Slug",
+     "headMultiplier": 3.25
+    }
+   },
+   "present": {
+    "label": "NS2000",
+    "soundKey": "NS2000",
+    "crosshair": {
+     "kind": "shotgun",
+     "scaleMin": 2.5,
+     "scaleMax": 2.5
+    },
+    "adsFov": 20,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "mec_at_carlgustaf",
+   "dbxDir": "MEC_at_CarlGustaf",
+   "slot": 37,
+   "kits": [],
+   "fpp": {
+    "archive": "mec_at_carlgustaf-00.fbrb",
+    "arms": "rus-standard",
+    "clipDirs": [
+     "MEC_at_CarlGustaf",
+     "Scope"
+    ],
+    "meshDirs": [
+     "MEC_at_CarlGustaf",
+     "Scope"
+    ],
+    "hipExempt": [
+     "1P_Reload/first",
+     "1P_Reload/last"
+    ]
+   },
+   "present": {
+    "label": "Carl Gustaf",
+    "ownFire": true
+   },
+   "materials": {
+    "id": "m2cg",
+    "short": "M2CG",
+    "order": 37
+   },
+   "rules": {
+    "rangeM": 100
+   }
+  },
+  {
+   "id": "us_at_m136",
+   "dbxDir": "US_at_M136",
+   "slot": 38,
+   "kits": [],
+   "fpp": {
+    "archive": "us_at_m136-00.fbrb",
+    "arms": "rus-standard",
+    "clipDirs": [
+     "US_at_M136",
+     "Scope"
+    ],
+    "meshDirs": [
+     "US_at_M136",
+     "Scope"
+    ],
+    "hipExempt": [
+     "1P_Reload/first"
+    ]
+   },
+   "present": {
+    "label": "M136",
+    "ownFire": true
+   },
+   "materials": {
+    "id": "m136",
+    "short": "M136",
+    "order": 38
+   },
+   "rules": {
+    "rangeM": 100
+   }
+  },
+  {
+   "id": "us_rgl_xm8",
+   "dbxDir": "US_rgl_XM8",
+   "slot": 39,
+   "kits": [
+    "assault"
+   ],
+   "kitRank": {
+    "assault": 12
+   },
+   "fpp": {
+    "archive": "us_rgl_xm8-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true,
+    "jsonClips": {
+     "dir": "Animations/Weapons/Handheld/US_rgl_XM8/1P",
+     "clips": [
+      [
+       "1P_Idle1",
+       "1P_Idle1"
+      ]
+     ]
+    }
+   },
+   "rules": {},
+   "present": {
+    "label": "XM8",
+    "soundKey": "XM8",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 15,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "bu_rif_g3",
+   "dbxDir": "BU_rif_G3",
+   "slot": 40,
+   "kits": [
+    "assault",
+    "demolition",
+    "support",
+    "recon"
+   ],
+   "kitRank": {
+    "assault": 13,
+    "demolition": 13,
+    "support": 13,
+    "recon": 13
+   },
+   "fpp": {
+    "archive": "bu_rif_g3-00.fbrb",
+    "arms": "rus-standard",
+    "scopedPair": true,
+    "meshArchive": "bu_rif_g3-00.fbrb"
+   },
+   "rules": {},
+   "present": {
+    "label": "G3",
+    "soundKey": "G3",
+    "crosshair": {
+     "kind": "rifle",
+     "scaleMin": 0,
+     "scaleMax": 5
+    },
+    "adsFov": 13,
+    "runClass": "ar"
+   }
+  },
+  {
+   "id": "m1911a1",
+   "dbxDir": "Beach/M1911A1",
+   "dbxMain": "M1911A1",
+   "slot": 41,
+   "sidearm": true,
+   "kits": [],
+   "sidearmRank": 3,
+   "fpp": {
+    "archive": "m1911a1-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {},
+   "present": {
+    "label": "M1911",
+    "soundKey": "M1911",
+    "runClass": "hgr",
+    "modelAlias": "us_m1911a1"
+   },
+   "materials": {
+    "own": false
+   }
+  },
+  {
+   "id": "us_hg_m9-3",
+   "dbxDir": "US_hg_M9Beretta",
+   "dbxMain": "US_hg_M9-3",
+   "slot": 42,
+   "sidearm": true,
+   "kits": [],
+   "sidearmRank": 4,
+   "fpp": {
+    "archive": "us_hg_m9-3-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {},
+   "present": {
+    "label": "M93R",
+    "soundKey": "M9-3",
+    "runClass": "hgr",
+    "modelAlias": "us_hg_m9beretta"
+   },
+   "materials": {
+    "own": false
+   }
+  },
+  {
+   "id": "thompson",
+   "dbxDir": "Beach/Thompson",
+   "dbxMain": "Thompson",
+   "slot": 43,
+   "kits": [
+    "assault",
+    "demolition",
+    "support",
+    "recon"
+   ],
+   "kitRank": {
+    "assault": 14,
+    "demolition": 14,
+    "support": 14,
+    "recon": 14
+   },
+   "fpp": {
+    "archive": "thompson-00.fbrb",
+    "arms": "rus-standard",
+    "meshArchive": "levels/mp_common/level-00.fbrb"
+   },
+   "rules": {},
+   "present": {
+    "label": "Thompson",
+    "soundKey": "M1A1 Thompson",
+    "runClass": "smg"
+   },
+   "materials": {
+    "own": false
+   }
+  },
+  {
+   "id": "tracerdartgun",
+   "dbxDir": "TracerDartGun",
+   "dbxMain": "TracerDartGun",
+   "slot": 44,
+   "sidearm": true,
+   "kits": [],
+   "sidearmRank": 5,
+   "fpp": {
+    "archive": "tracerdartgun-00.fbrb",
+    "arms": "rus-standard"
+   },
+   "rules": {},
+   "present": {
+    "label": "TRACER DART",
+    "soundKey": "M9",
+    "crosshair": {"kind": "rifle", "scaleMin": 0, "scaleMax": 5},
+    "runClass": "hgr"
+   }
+  },
+  {
+   "id": "m1garand",
+   "dbxDir": "Beach/M1Garand",
+   "dbxMain": "M1Garand",
+   "slot": 45,
+   "kits": [
+    "assault",
+    "demolition",
+    "support",
+    "recon"
+   ],
+   "kitRank": {
+    "assault": 15,
+    "demolition": 15,
+    "support": 15,
+    "recon": 15
+   },
+   "fpp": {
+    "archive": "m1garand-00.fbrb",
+    "arms": "rus-standard",
+    "meshArchive": "levels/mp_common/level-00.fbrb"
+   },
+   "rules": {},
+   "present": {
+    "label": "M1 Garand",
+    "soundKey": "Garand",
+    "runClass": "ar"
+   },
+   "materials": {
+    "own": false
+   }
+  }
+ ]
+}

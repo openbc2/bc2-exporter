@@ -1,0 +1,14 @@
+{
+  "game_path": "Characters/b.dbx",
+  "archive": "level.fbrb",
+  "tree": [{
+    "tag": "partition",
+    "children": [
+      {
+        "tag": "instance",
+        "attrs": {"type": "Fixture.One"},
+        "children": [{"tag": "field", "attrs": {"name": "First"}}]
+      }
+    ]
+  }]
+}

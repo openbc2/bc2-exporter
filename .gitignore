@@ -1,0 +1,9 @@
+out/
+__pycache__/
+*.pyc
+out-test/
+
+# each developer's own machine rules for agents
+AGENTS.local.md
+*.exe
+.claude/

@@ -1,0 +1,4 @@
+github.com/kazzmir/opus-go v1.7.0 h1:RwUzJLCZXh4Ax6e3eWn57CUOpwBoIEwFANd5rGRasvA=
+github.com/kazzmir/opus-go v1.7.0/go.mod h1:oKDlLYxYVpknE4zKDmJyiLPB9RyhKw0n/l7EoPr6000=
+golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
+golang.org/x/sys v0.50.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=

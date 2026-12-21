@@ -1,0 +1,16 @@
+{
+ "_about": "Exceptions to the rule only: terrain layer -> decal names the generic matcher cannot find (Arica).",
+ "terrain_layer_decals": {
+  "DryGrass": "Drygrass_1",
+  "Cliffs": "NearCliffs",
+  "Asphalt": "Asphalt",
+  "Dark_Gravel": "Dark_Gravel",
+  "Stonefloor": "Gravel",
+  "Rubble": "Rubble",
+  "MP06_Trash": "Trash"
+ },
+ "terrain_control_layers": [
+  "Asphalt",
+  "Cliffs"
+ ]
+}

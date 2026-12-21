@@ -1,0 +1,11 @@
+{
+ "_about": "Exception to the rule: these two archives are in the Python Oasis config (mp2_common content needs them) but package.mft does not name them for this level.",
+ "order_extra": {
+  "before_overlay": [
+   "Package/async/startup-00.fbrb"
+  ],
+  "after_overlay": [
+   "Dist/win32/levels/sp_common/level-00.fbrb"
+  ]
+ }
+}

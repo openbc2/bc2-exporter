@@ -1,0 +1,756 @@
+{
+ "ru_lmg_pkm": {
+  "archive": {
+   "path": "$WEAPON_DIR/ru_lmg_pkm-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_lmg_PKM/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_lmg_PKM/RU_lmg_PKM_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_lmg_PKM/RU_lmg_PKM_Firing.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_lmg_PKM/RU_lmg_PKM_AnimTree1p.dbx.json"
+   }
+  ],
+  "arms": "rus-standard",
+  "clipDir": "Animations/Weapons/Handheld/RU_lmg_PKM/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "handsIkPose"
+   ],
+   [
+    "1P_Reload",
+    "1P_Reload"
+   ],
+   [
+    "1P_zoomIdle1",
+    "1P_zoomIdle1"
+   ],
+   [
+    "1P_zoomInOut",
+    "1P_zoomInOut"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_FireStart",
+    "1P_FireStart"
+   ],
+   [
+    "1P_FireRelease",
+    "1P_FireRelease"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ],
+   [
+    "1P_Lower",
+    "1P_Lower"
+   ]
+  ],
+  "mesh": {
+   "set": "Objects/Weapons/Handheld/RU_lmg_PKM/RU_lmg_PKM_Mesh.res",
+   "data": "Objects/Weapons/Handheld/RU_lmg_PKM/RU_lmg_PKM_Mesh_lod0_data.res"
+  },
+  "expectWeapon": {
+   "total_triangles": 9560,
+   "subsets": 4
+  },
+  "maxFrames": 600
+ },
+ "bu_lmg_m60": {
+  "archive": {
+   "path": "$WEAPON_DIR/bu_lmg_m60-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/BU_lmg_M60/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/BU_lmg_M60/BU_lmg_M60_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/BU_lmg_M60/BU_lmg_M60_Firing.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/BU_lmg_M60/BU_lmg_M60_AnimTree1p.dbx.json"
+   }
+  ],
+  "arms": "rus-standard",
+  "clipDir": "Animations/Weapons/Handheld/BU_lmg_M60/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIKPose"
+   ],
+   [
+    "1P_Reload",
+    "1P_Reload"
+   ],
+   [
+    "1P_zoomIdle1",
+    "1P_zoomIdle1"
+   ],
+   [
+    "1P_zoomInOut",
+    "1P_zoomInOut"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_FireStart",
+    "1P_FireStart"
+   ],
+   [
+    "1P_FireRelease",
+    "1P_FireRelease"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ],
+   [
+    "1P_Lower",
+    "1P_Lower"
+   ]
+  ],
+  "mesh": {
+   "set": "Objects/Weapons/Handheld/BU_lmg_M60/BU_lmg_M60_Mesh.res",
+   "data": "Objects/Weapons/Handheld/BU_lmg_M60/BU_lmg_M60_Mesh_lod0_data.res"
+  },
+  "expectWeapon": {
+   "total_triangles": 8501,
+   "subsets": 4
+  },
+  "maxFrames": 600
+ },
+ "ul_rif_hk416": {
+  "archive": {
+   "path": "$WEAPON_DIR/ul_rif_hk416-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/UL_rif_HK416/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/UL_rif_HK416/UL_rif_HK416_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/UL_rif_HK416/UL_rif_HK416_Firing.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/UL_rif_HK416/UL_rif_HK416_AnimTree_1P.dbx.json"
+   }
+  ],
+  "arms": "rus-standard",
+  "clipDir": "Animations/Weapons/Handheld/UL_rif_HK416/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIKPose"
+   ],
+   [
+    "1P_Reload",
+    "1P_Reload"
+   ],
+   [
+    "1P_zoomIdle1",
+    "1P_zoomIdle1"
+   ],
+   [
+    "1P_zoomInOut",
+    "1P_zoomInOut"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_FireStart",
+    "1P_FireStart"
+   ],
+   [
+    "1P_FireRelease",
+    "1P_FireRelease"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ],
+   [
+    "1P_Lower",
+    "1P_Lower"
+   ],
+   [
+    "1P_AltDeploy",
+    "1P_AltDeploy"
+   ]
+  ],
+  "mesh": {
+   "set": "Objects/Weapons/Handheld/UL_rif_HK416/UL_rif_HK416_Mesh.res",
+   "data": "Objects/Weapons/Handheld/UL_rif_HK416/UL_rif_HK416_Mesh_lod0_data.res"
+  },
+  "expectWeapon": {
+   "total_triangles": 7965,
+   "subsets": 5
+  },
+  "hipTolerance": 0.05,
+  "maxFrames": 600
+ },
+ "ru_rif_aks74u": {
+  "archive": {
+   "path": "$WEAPON_DIR/ru_rif_aks74u-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_rif_AKS74u/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_rif_AKS74u/RU_rif_AKS74u_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_rif_AKS74u/RU_rif_AKS74u_Firing.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_rif_AKS74u/RU_rif_AKS74u_AnimTree1p.dbx.json"
+   }
+  ],
+  "arms": "rus-standard",
+  "clipDir": "Animations/Weapons/Handheld/RU_rif_AKS74u/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIkPose"
+   ],
+   [
+    "1P_Reload",
+    "1P_Reload"
+   ],
+   [
+    "1P_zoomIdle1",
+    "1P_zoomIdle1"
+   ],
+   [
+    "1P_zoomInOut",
+    "1P_zoomInOut"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_FireStart",
+    "1P_FireStart"
+   ],
+   [
+    "1P_FireRelease",
+    "1P_FireRelease"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ],
+   [
+    "1P_Lower",
+    "1P_Lower"
+   ]
+  ],
+  "mesh": {
+   "set": "Objects/Weapons/Handheld/RU_rif_AKS74u/RU_rif_AKS74u_Mesh.res",
+   "data": "Objects/Weapons/Handheld/RU_rif_AKS74u/RU_rif_AKS74u_Mesh_lod0_data.res"
+  },
+  "expectWeapon": {
+   "total_triangles": 5244,
+   "subsets": 4
+  },
+  "maxFrames": 600
+ },
+ "ru_hg_mp443grach": {
+  "archive": {
+   "path": "$WEAPON_DIR/ru_hg_mp443grach-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_hg_MP443Grach/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_hg_MP443Grach/RU_hg_MP443Grach_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_hg_MP443Grach/RU_hg_MP443Grach_Firing.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/RU_hg_MP443Grach/RU_hg_MP443Grach_AnimTree1p.dbx.json"
+   }
+  ],
+  "arms": "rus-standard",
+  "clipDir": "Animations/Weapons/Handheld/RU_hg_MP443Grach/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIKPose"
+   ],
+   [
+    "1P_Reload",
+    "1P_Reload"
+   ],
+   [
+    "1P_zoomIdle1",
+    "1P_zoomIdle1"
+   ],
+   [
+    "1P_zoomInOut",
+    "1P_zoomInOut"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ],
+   [
+    "1P_Lower",
+    "1P_Lower"
+   ],
+   [
+    "1P_zoomFire",
+    "1P_zoomFire"
+   ]
+  ],
+  "mesh": {
+   "set": "Objects/Weapons/Handheld/RU_hg_MP443Grach/RU_hg_MP443Grach_Mesh.res",
+   "data": "Objects/Weapons/Handheld/RU_hg_MP443Grach/RU_hg_MP443Grach_Mesh_lod0_data.res"
+  },
+  "expectWeapon": {
+   "total_triangles": 2992,
+   "subsets": 4
+  },
+  "maxFrames": 600
+ },
+ "knife": {
+  "archive": {
+   "path": "$WEAPON_DIR/knife_equipable-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/Knife/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/Knife/Knife_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/Knife/Knife_AnimTree1p.dbx.json"
+   }
+  ],
+  "meshGlb": {
+   "path": "$EXPORT/meshes/Objects/Weapons/Handheld/Knife/Knife_Mesh.glb"
+  },
+  "arms": "rus-standard",
+  "clipDir": "Animations/Weapons/Handheld/Knife_Equipable/1p/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIKPose"
+   ],
+   [
+    "1p_Fire",
+    "1p_Fire"
+   ],
+   [
+    "1p_FireKill",
+    "1p_FireKill"
+   ]
+  ],
+  "expectWeapon": {
+   "total_triangles": 2068,
+   "subsets": 2
+  },
+  "maxFrames": 600
+ },
+ "grenade": {
+  "archive": {
+   "path": "$WEAPON_DIR/handgrenade-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/HandGrenade/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/HandGrenade/HandGrenade_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/HandGrenade/HandGrenade_Animtree1P.dbx.json"
+   }
+  ],
+  "meshGlb": {
+   "path": "$EXPORT/meshes/Objects/Weapons/Handheld/HandGrenade/HandGrenade_Mesh.glb"
+  },
+  "arms": "rus-standard",
+  "clipDir": "Animations/Weapons/Handheld/HandGrenade/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIKPose"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_FireStart",
+    "1P_FireStart"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_FireRelease",
+    "1P_FireRelease"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ]
+  ],
+  "expectWeapon": {
+   "total_triangles": 2099,
+   "subsets": 2
+  },
+  "multiBoneWeapon": true,
+  "maxFrames": 600
+ },
+ "defibrillator": {
+  "archive": {
+   "path": "$WEAPON_DIR/defibrillator-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/Defibrillator/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/Defibrillator/Defibrillator_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/Defibrillator/Defibrilllator_Firing.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/Defibrillator/Defibrillator_AnimTree1p.dbx.json"
+   }
+  ],
+  "meshGlb": {
+   "path": "$EXPORT/meshes/Objects/Weapons/Handheld/Defibrillator/Defibrillator_Mesh.glb"
+  },
+  "arms": "rus-standard",
+  "gadget": true,
+  "clipDir": "Animations/Weapons/Handheld/Defibrillator/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIkPose"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ]
+  ],
+  "expectWeapon": {
+   "total_triangles": 1904,
+   "subsets": 3
+  },
+  "multiBoneWeapon": true,
+  "maxFrames": 600
+ },
+ "c4_explosives": {
+  "archive": {
+   "path": "$WEAPON_DIR/c4_explosives-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/C4_Explosives/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/C4_Explosives/C4_Explosives_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/C4_Explosives/C4_Explosives_Firing.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/C4_Explosives/C4_Explosives_AnimTree1p.dbx.json"
+   }
+  ],
+  "arms": "rus-standard",
+  "gadget": true,
+  "clipDir": "Animations/Weapons/Handheld/C4_Explosives/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIkPose"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ],
+   [
+    "1P_Lower",
+    "1P_Lower"
+   ]
+  ],
+  "mesh": {
+   "set": "Objects/Weapons/Handheld/C4_Explosives/C4_Explosives_Mesh.res",
+   "data": "Objects/Weapons/Handheld/C4_Explosives/C4_Explosives_Mesh_lod0_data.res"
+  },
+  "expectWeapon": {
+   "total_triangles": 3999,
+   "subsets": 4
+  },
+  "maxFrames": 600
+ },
+ "c4_detonator": {
+  "archive": {
+   "path": "$WEAPON_DIR/c4_explosives-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/C4_Detonator/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/C4_Detonator/C4_Detonator_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/C4_Detonator/C4_Detonator_AnimTree1p.dbx.json"
+   }
+  ],
+  "arms": "rus-standard",
+  "gadget": true,
+  "clipDir": "Animations/Weapons/Handheld/C4_Detonator/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIkPose"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ]
+  ],
+  "mesh": {
+   "set": "Objects/Weapons/Handheld/C4_Detonator/C4_Detonator_Mesh.res",
+   "data": "Objects/Weapons/Handheld/C4_Detonator/C4_Detonator_Mesh_lod0_data.res"
+  },
+  "expectWeapon": {
+   "total_triangles": 3501,
+   "subsets": 4
+  },
+  "maxFrames": 600
+ },
+ "motionsensor": {
+  "archive": {
+   "path": "$WEAPON_DIR/motionsensor-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/MotionSensor/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/MotionSensor/MotionSensor_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/MotionSensor/MotionSensor_Firing.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/MotionSensor/MotionSensor_AnimTree1p.dbx.json"
+   }
+  ],
+  "arms": "rus-standard",
+  "gadget": true,
+  "clipDir": "Animations/Weapons/Handheld/MotionSensor/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIKPose"
+   ],
+   [
+    "1P_FireStart",
+    "1P_FireStart"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_FireRelease",
+    "1P_FireRelease"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ]
+  ],
+  "mesh": {
+   "set": "Objects/Weapons/Handheld/MotionSensor/MotionSensor_Mesh.res",
+   "data": "Objects/Weapons/Handheld/MotionSensor/MotionSensor_Mesh_lod0_data.res"
+  },
+  "expectWeapon": {
+   "total_triangles": 3018,
+   "subsets": 4
+  },
+  "maxFrames": 600
+ },
+ "mortarstrike": {
+  "archive": {
+   "path": "$WEAPON_DIR/mortarstrike-00.fbrb"
+  },
+  "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/Binoculars/",
+  "dbxPins": [
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/Binoculars/Binoculars_Mesh.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/Binoculars/Binoculars_AnimTree1p.dbx.json"
+   },
+   {
+    "path": "$EXPORT/dbx/Objects/Weapons/Handheld/MortarStrike/MortarStrike.dbx.json"
+   }
+  ],
+  "arms": "rus-standard",
+  "gadget": true,
+  "clipDir": "Animations/Weapons/Handheld/LaserDesignator/1P/",
+  "clips": [
+   [
+    "1P_Idle1",
+    "1P_Idle1"
+   ],
+   [
+    "handsIkPose",
+    "HandsIkPose"
+   ],
+   [
+    "1P_FireStart",
+    "1P_FireStart"
+   ],
+   [
+    "1P_Fire",
+    "1P_Fire"
+   ],
+   [
+    "1P_FireRelease",
+    "1P_FireRelease"
+   ],
+   [
+    "1P_Deploy",
+    "1P_Deploy"
+   ],
+   [
+    "1P_UnDeploy",
+    "1P_UnDeploy"
+   ],
+   [
+    "1P_zoomIdle1",
+    "1P_zoomIdle1"
+   ],
+   [
+    "1P_ZoomInOut",
+    "1P_ZoomInOut"
+   ],
+   [
+    "1P_Lower",
+    "1P_Lower"
+   ]
+  ],
+  "mesh": {
+   "set": "Objects/Weapons/Handheld/Binoculars/Binoculars_Mesh.res",
+   "data": "Objects/Weapons/Handheld/Binoculars/Binoculars_Mesh_lod0_data.res"
+  },
+  "extraMeshes": [
+   {
+    "set": "Objects/Weapons/Handheld/Scope/LaserDesignatorScope_Mesh.res",
+    "data": "Objects/Weapons/Handheld/Scope/LaserDesignatorScope_Mesh_lod0_data.res"
+   }
+  ],
+  "maxFrames": 600
+ }
+}

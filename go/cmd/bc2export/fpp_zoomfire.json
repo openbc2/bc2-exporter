@@ -1,0 +1,128 @@
+[
+ {
+  "name": "Animations/Weapons/Handheld/BU_rif_Mk14EBR_Scoped/1P/1P_ZoomFire.res",
+  "delta": false,
+  "nodes": [
+   267
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/BU_shg_USAS12/1P/1P_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/BU_smg_IMIUZI/1P/1P_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/BU_smg_PP2000/1P/1P_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/BU_smg_UMP/1P/1P_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/Knife/1P/1P_UnDeploy.res",
+  "delta": false,
+  "nodes": [
+   277
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/Knife/1P/1p_FireKill.res",
+  "delta": false,
+  "nodes": [
+   78
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/MEC_rif_9A91/1P/1P_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/RU_rif_AKS74u/1P/1P_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/Scope/1P/1p_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/Scope/1P/1p_ZoomFireReleaseDelta.res",
+  "delta": true,
+  "nodes": [
+   272
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/UL_rif_FNSCARL/1P/1P_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/US_rif_XM8/1P/1P_ZoomFire.res",
+  "delta": false,
+  "nodes": [
+   267
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/US_rif_XM8/1P/1P_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/US_rif_XM8/1P/1P_ZoomFireReleaseDelta.res",
+  "delta": true,
+  "nodes": [
+   272
+  ]
+ },
+ {
+  "name": "Animations/Weapons/Handheld/US_rif_XM8_C/1P/1P_ZoomFireDelta.res",
+  "delta": true,
+  "nodes": [
+   271
+  ]
+ },
+ {
+  "name": "Characters/Animations/1P/SmgDelta/1P_ZoomFireReleaseDelta.res",
+  "delta": true,
+  "nodes": [
+   272
+  ]
+ },
+ {
+  "name": "Characters/Animations/1P/SupportDelta/1P_ZoomFireReleaseDelta.res",
+  "delta": true,
+  "nodes": [
+   272
+  ]
+ }
+]
