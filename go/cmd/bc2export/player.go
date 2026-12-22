@@ -116,10 +116,24 @@ func playerArgv(sel []playerStep, out, rust, game, repo, extracts string) [][]st
 	return argv
 }
 
+// defaultOut: where the data goes without --out. In a game package this program sits in tools/ next to the game (probe.exe), which
+// reads the "data" folder next to itself (OpenBC2 bc2-data package.rs apply_package_defaults); anywhere else: LastSquadData next to it.
+func defaultOut(exeDir string) string {
+	if strings.EqualFold(filepath.Base(exeDir), "tools") {
+		pkg := filepath.Dir(exeDir)
+		for _, game := range []string{"probe.exe", "probe"} {
+			if st, err := os.Stat(filepath.Join(pkg, game)); err == nil && !st.IsDir() {
+				return filepath.Join(pkg, "data")
+			}
+		}
+	}
+	return filepath.Join(exeDir, "LastSquadData")
+}
+
 func runPlayer(args []string) error {
 	fs := flag.NewFlagSet("player", flag.ExitOnError)
 	game := fs.String("game", "", "Battlefield: Bad Company 2 folder (default: found automatically)")
-	out := fs.String("out", "", "data folder to write (default: LastSquadData next to this program)")
+	out := fs.String("out", "", "data folder to write (default: in a game package the data folder the game reads, else LastSquadData next to this program)")
 	repo := fs.String("repo", "", "optional dev override: folder whose scripts/*.json weapon tables the fpp / anim3p steps read (default: the embedded copies)")
 	maps := fs.String("maps", "", "comma-separated map ids besides arica (oasis, mp_004, nam_mp_002cq, mp_001, mp_007, mp_002), or all (default: arica; all with --dev)")
 	only := fs.String("only", "", "comma-separated step ids (default: all selected); their needs are not run")
@@ -152,7 +166,7 @@ func runPlayer(args []string) error {
 		if err != nil {
 			return fmt.Errorf("player: cannot find this program's folder (%v): give --out <folder>", err)
 		}
-		*out = filepath.Join(filepath.Dir(exe), "LastSquadData")
+		*out = defaultOut(filepath.Dir(exe))
 	}
 	if *listJSON {
 		if *game == "" {

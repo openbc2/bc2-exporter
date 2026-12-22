@@ -157,3 +157,52 @@ func TestFindGameExplicitWinsAndMessage(t *testing.T) {
 		t.Errorf("bad --game: %v", err)
 	}
 }
+
+func TestFindGameInsideTheNamedFolder(t *testing.T) {
+	top := filepath.Join(t.TempDir(), "Games", "Battlefield Bad Company 2")
+	nested := filepath.Join(top, "Battlefield Bad Company 2")
+	fakeGame(t, nested)
+	got, from, err := findGame(top)
+	if err != nil || got != nested || from != "found inside --game" {
+		t.Fatalf("one level down: %q %q %v", got, from, err)
+	}
+	got, _, err = findGame(filepath.Dir(top))
+	if err != nil || got != nested {
+		t.Fatalf("two levels down: %q %v", got, err)
+	}
+}
+
+func TestBadGameFolderSaysWhatItHolds(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "Instance-bc2"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err := findGame(dir)
+	if err == nil || !strings.Contains(err.Error(), "BFBC2Game.exe no") || !strings.Contains(err.Error(), "Instance-bc2") {
+		t.Errorf("server-only folder: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "BFBC2Game.exe"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err = findGame(dir)
+	if err == nil || !strings.Contains(err.Error(), "not complete") {
+		t.Errorf("game without Dist: %v", err)
+	}
+}
+
+func TestDefaultOutInAPackage(t *testing.T) {
+	pkg := t.TempDir()
+	tools := filepath.Join(pkg, "tools")
+	if err := os.MkdirAll(tools, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got := defaultOut(tools); got != filepath.Join(tools, "LastSquadData") {
+		t.Errorf("tools folder without the game: %q", got)
+	}
+	if err := os.WriteFile(filepath.Join(pkg, "probe.exe"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := defaultOut(tools); got != filepath.Join(pkg, "data") {
+		t.Errorf("package: %q", got)
+	}
+}

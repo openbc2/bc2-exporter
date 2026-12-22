@@ -30,7 +30,10 @@ func findGame(explicit string) (dir, from string, err error) {
 		if gameValid(explicit) {
 			return explicit, "--game", nil
 		}
-		return "", "", fmt.Errorf("--game \"%s\" is not a Battlefield: Bad Company 2 folder (Dist\\win32\\package.mft not found in it)", explicit)
+		if inside := gameInside(explicit); inside != "" {
+			return inside, "found inside --game", nil
+		}
+		return "", "", fmt.Errorf("--game \"%s\" is not a Battlefield: Bad Company 2 folder (Dist\\win32\\package.mft not found in it)\n%s", explicit, gameSeen(explicit))
 	}
 	cands := gameCandidates()
 	seen := map[string]bool{}
@@ -54,6 +57,72 @@ func findGame(explicit string) (dir, from string, err error) {
 	}
 	msg += gameHint()
 	return "", "", fmt.Errorf("%s", msg)
+}
+
+// gameInside: the game folder one or two levels below dir ("" = none). A hand-made install often sits in a folder of the same name
+// inside the one the player names. Folders are read in name order; the first hit wins.
+func gameInside(dir string) string {
+	for _, a := range subFolders(dir) {
+		one := filepath.Join(dir, a)
+		if gameValid(one) {
+			return one
+		}
+		for _, b := range subFolders(one) {
+			if two := filepath.Join(one, b); gameValid(two) {
+				return two
+			}
+		}
+	}
+	return ""
+}
+
+// subFolders: the names of the folders in dir (none when dir cannot be read).
+func subFolders(dir string) []string {
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, e := range ents {
+		if e.IsDir() {
+			out = append(out, e.Name())
+		}
+	}
+	return out
+}
+
+// gameSeen says what a refused --game folder holds, so the player can tell which folder he named.
+func gameSeen(dir string) string {
+	st, err := os.Stat(dir)
+	if err != nil || !st.IsDir() {
+		return "That folder does not exist. Check the spelling and the quotes around the path."
+	}
+	exe := "no"
+	if _, err := os.Stat(filepath.Join(dir, "BFBC2Game.exe")); err == nil {
+		exe = "yes"
+	}
+	dist := "no"
+	if st, err := os.Stat(filepath.Join(dir, "Dist")); err == nil && st.IsDir() {
+		dist = "yes"
+	}
+	subs := subFolders(dir)
+	const show = 12
+	list := "(none)"
+	if len(subs) > show {
+		list = strings.Join(subs[:show], ", ") + fmt.Sprintf(", ... (%d more)", len(subs)-show)
+	} else if len(subs) > 0 {
+		list = strings.Join(subs, ", ")
+	}
+	msg := fmt.Sprintf("In that folder: BFBC2Game.exe %s, a Dist folder %s. Folders in it: %s\n", exe, dist, list)
+	switch {
+	case exe == "yes" && dist == "no":
+		msg += "The game program is there but its data (the Dist folder) is not: the install is not complete."
+	case exe == "no":
+		msg += "Name the folder that holds BFBC2Game.exe and a Dist folder (a server-only folder does not work)."
+	default:
+		msg += "The Dist folder is there but Dist\\win32\\package.mft is not: the install is not complete."
+	}
+	return msg
 }
 
 var vdfPathRe = regexp.MustCompile(`^\s*"(path|\d+)"\s+"((?:[^"\\]|\\.)*)"`)
@@ -92,7 +161,7 @@ func steamGameDir(library string) string {
 // gameHint is the last line of the "not found" message: how to name the folder.
 func gameHint() string {
 	if runtime.GOOS == "windows" {
-		return `If it is installed somewhere else, run: bc2export.exe player --game "D:\Games\Battlefield Bad Company 2"`
+		return `If it is installed somewhere else, name the folder that holds BFBC2Game.exe: export-data.cmd --game "D:\Games\Battlefield Bad Company 2"  (or bc2export.exe player --game "...")`
 	}
 	return `If it is installed somewhere else (the folder that holds Dist/win32/package.mft; in a Wine / CrossOver / Whisky bottle it is below the bottle's drive_c), run: ./bc2export player --game "/path/to/Battlefield Bad Company 2"`
 }
