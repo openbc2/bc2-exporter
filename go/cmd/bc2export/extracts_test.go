@@ -55,7 +55,7 @@ func TestEmbeddedExtractsListIsValid(t *testing.T) {
 	for _, s := range list.Sets {
 		names = append(names, s.Name)
 	}
-	if !slices.Equal(names, []string{"winter-sounds", "snow-textures"}) {
+	if !slices.Equal(names, []string{"winter-sounds", "snow-textures", "humvee-desert"}) {
 		t.Fatalf("sets = %v", names)
 	}
 }

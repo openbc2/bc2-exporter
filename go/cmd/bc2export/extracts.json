@@ -32,6 +32,16 @@
         {"kind": "texture", "src": "Snow_Trash_01_C", "out": "Snow_Trash_01_C.dds"},
         {"kind": "texture", "src": "Snow_TrashMask_01", "out": "Snow_TrashMask_01.dds"}
       ]
+    },
+    {
+      "name": "humvee-desert",
+      "level": "mp_006",
+      "dir": "common/vehicles/textures/Textures/Vehicles/Humvee",
+      "manifest": "humvee-desert.json",
+      "notes": "Desert skin of the Humvee (shader set 1, Arica Rush). Its archives are the Rush level's, of which the vehicles step has no texture tree.",
+      "rows": [
+        {"kind": "texture", "src": "Textures/Vehicles/Humvee/Humvee_C_Desert", "out": "Humvee_C_Desert.dds"}
+      ]
     }
   ]
 }
