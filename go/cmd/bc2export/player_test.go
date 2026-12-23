@@ -40,6 +40,45 @@ func TestPlayerTable(t *testing.T) {
 	}
 }
 
+// A full run trims the export trees fe/<map>; a trimmed tree is restored only for a step that names a writer of it in its needs.
+// So every step whose arguments read a tree names (directly) a step that writes into that tree.
+func TestPlayerTreeNeeds(t *testing.T) {
+	const prefix = "{out}/fe/"
+	tree := func(arg string) string {
+		m, _, _ := strings.Cut(strings.TrimPrefix(arg, prefix), "/")
+		return prefix + m
+	}
+	writes := map[string]string{} // step id -> the tree its --out is in
+	for _, s := range playerSteps {
+		for i := 1; i < len(s.args); i++ {
+			if s.args[i-1] == "--out" && strings.HasPrefix(s.args[i], prefix) {
+				writes[s.id] = tree(s.args[i])
+			}
+		}
+	}
+	reads := 0
+	for _, s := range playerSteps {
+		for i, a := range s.args {
+			if !strings.HasPrefix(a, prefix) || (i > 0 && s.args[i-1] == "--out") {
+				continue
+			}
+			reads++
+			named := false
+			for _, n := range s.needs {
+				if writes[n] == tree(a) {
+					named = true
+				}
+			}
+			if !named {
+				t.Errorf("%s reads %s but needs no step that writes it: %q", s.id, a, s.needs)
+			}
+		}
+	}
+	if reads == 0 {
+		t.Fatal("no step reads an export tree: the test checks nothing")
+	}
+}
+
 func TestPlayerWinnerClips(t *testing.T) {
 	sel, err := playerSelect(playerSteps, "arica", "", "", false)
 	if err != nil {

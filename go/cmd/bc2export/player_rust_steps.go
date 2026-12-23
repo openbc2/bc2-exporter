@@ -67,10 +67,10 @@ func rustRows() []playerStep {
 		row{"rust-anim3p", "common", "rust-world rust-fpp-parts", a3 + "locomotion,death-3p,ladder-3p,melee-3p,parachute-3p,weapon-3p,handitems-3p"},
 		row{"rust-animsound", "common", "rust-anim3p rust-fpp-parts", audio + "animsound"},
 		row{"rust-vehicles", "common", "fe-arica fe-mp006-materials", "vehicles" + fe + " --out {rust}"},
-		row{"rust-stationary", "common", "rust-vehicles", "stationary" + fe + " --out {rust}"},
-		row{"rust-vehicle-projections", "common", "rust-vehicles", "vehicle-projections" + fe + " --out {rust}"},
+		row{"rust-stationary", "common", "fe-arica rust-vehicles", "stationary" + fe + " --out {rust}"},
+		row{"rust-vehicle-projections", "common", "fe-arica rust-vehicles", "vehicle-projections" + fe + " --out {rust}"},
 		// 7. what was not exported (the gaps file reads everything above, A's export tree and the vehicles it lists), then the bots
-		row{"rust-gaps", "arica", "rust-objects-orig rust-point-light-programs rust-world rust-fpp-parts rust-anim3p rust-animsound rust-vehicles rust-levelfx-events rust-explosion-fx rust-bangers rust-packs", "gaps --map arica --root {rust}" + fe},
+		row{"rust-gaps", "arica", "fe-arica rust-objects-orig rust-point-light-programs rust-world rust-fpp-parts rust-anim3p rust-animsound rust-vehicles rust-levelfx-events rust-explosion-fx rust-bangers rust-packs", "gaps --map arica --root {rust}" + fe},
 		row{"bot-bake", "arica", "rust-world rust-collision-pack rust-destruction-pack rust-pane-crosswalk rust-vehicle-spawns conquest ladders", "bot-bake --map arica --data {out} --rust-data {rust}"},
 	)
 	for i := range rs {
