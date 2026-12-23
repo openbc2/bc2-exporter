@@ -1,10 +1,12 @@
 package main
 
 import (
+	"os"
 	"slices"
 	"sort"
 	"strings"
 	"testing"
+	"time"
 )
 
 // The ids the engine's build system and docs name; a change here is a rename to do on purpose.
@@ -35,13 +37,16 @@ func TestPlayerTable(t *testing.T) {
 				t.Errorf("%s needs %s, which comes later in the table", s.id, n)
 			case playerSteps[j].dev && !s.dev:
 				t.Errorf("%s needs the dev step %s", s.id, n)
+			case playerSteps[j].report: // a failed one is never done: the step would wait and be left out
+				t.Errorf("%s needs the report step %s", s.id, n)
 			}
 		}
 	}
 }
 
 // A full run trims the export trees fe/<map>; a trimmed tree is restored only for a step that names a writer of it in its needs.
-// So every step whose arguments read a tree names (directly) a step that writes into that tree.
+// So every step whose arguments read a tree names (directly) a step that writes into that tree. A report step names it too,
+// for the order only: nothing is restored for it (TestPlayerPlanReport).
 func TestPlayerTreeNeeds(t *testing.T) {
 	const prefix = "{out}/fe/"
 	tree := func(arg string) string {
@@ -76,6 +81,70 @@ func TestPlayerTreeNeeds(t *testing.T) {
 	}
 	if reads == 0 {
 		t.Fatal("no step reads an export tree: the test checks nothing")
+	}
+}
+
+// A failed report step is a warning: the steps after it run, the run ends without an error, and it gets no stamp.
+// The steps run this test binary: it exits 0 when no test matches and fails on a flag it does not know.
+func TestPlayerRunReportFails(t *testing.T) {
+	sel := []playerStep{
+		{id: "report", report: true, mb: playerDefaultMB},
+		{id: "later", mb: playerDefaultMB},
+	}
+	argv := [][]string{{"-no-such-flag"}, {"-test.run=^$"}}
+	var stamped []string
+	hooks := playerHooks{done: func(i int, t0, t1 time.Time) { stamped = append(stamped, sel[i].id) }}
+	if err := playerRun(os.Args[0], sel, argv, 1, 4096, false, hooks); err != nil {
+		t.Fatalf("a failed report step failed the run: %v", err)
+	}
+	if !slices.Equal(stamped, []string{"later"}) {
+		t.Errorf("stamped %q, want only the later step", stamped)
+	}
+	// the same failure of another step fails the run
+	sel[0].report = false
+	err := playerRun(os.Args[0], sel, argv, 1, 4096, false, playerHooks{})
+	if err == nil || !strings.Contains(err.Error(), "report") {
+		t.Errorf("error %v, want the failed step named", err)
+	}
+}
+
+// A report step never restores a trimmed export tree: it is left out, and runs when the tree is there.
+func TestPlayerPlanReport(t *testing.T) {
+	sel := []playerStep{
+		{id: "fe", sub: "all", args: []string{"--out", "{out}/fe/arica"}},
+		{id: "reader", sub: "world", args: []string{"--out", "{out}"}, needs: []string{"fe"}},
+		{id: "report", sub: "gaps", needs: []string{"fe"}, report: true},
+	}
+	done := mustKeys(t, sel, stepInputs{}, nil)
+	trimmedFe := *done[0]
+	trimmedFe.Trimmed = true
+	old := func(st *stepStamp) *stepStamp {
+		c := *st
+		c.Key = "old"
+		return &c
+	}
+	for _, c := range []struct {
+		name    string
+		stamps  []*stepStamp
+		want    []planAction
+		leftOut bool
+	}{
+		{"tree trimmed, report changed", []*stepStamp{&trimmedFe, done[1], old(done[2])}, []planAction{planSkip, planSkip, planSkip}, true},
+		{"tree trimmed, a reader restores it", []*stepStamp{&trimmedFe, old(done[1]), old(done[2])}, []planAction{planRestore, planRun, planRun}, false},
+		{"tree there", []*stepStamp{done[0], done[1], old(done[2])}, []planAction{planSkip, planSkip, planRun}, false},
+	} {
+		act, why := playerPlan(sel, planInput{want: done, stamps: c.stamps, forced: make([]bool, 3), damaged: make([]string, 3), restore: make([]string, 3)})
+		if !slices.Equal(act, c.want) {
+			t.Errorf("%s: actions %v, want %v", c.name, act, c.want)
+		}
+		if got := act[2] == planSkip && why[2] != ""; got != c.leftOut {
+			t.Errorf("%s: report reason %q", c.name, why[2])
+		}
+	}
+	for _, s := range playerSteps {
+		if s.report != (s.id == "rust-gaps") {
+			t.Errorf("%s: report = %v", s.id, s.report)
+		}
 	}
 }
 

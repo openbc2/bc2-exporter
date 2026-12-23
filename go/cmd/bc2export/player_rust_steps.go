@@ -75,6 +75,8 @@ func rustRows() []playerStep {
 	)
 	for i := range rs {
 		rs[i].rust = true
+		// export-gaps.json: no step and no game reads it
+		rs[i].report = rs[i].id == "rust-gaps"
 	}
 	return rs
 }

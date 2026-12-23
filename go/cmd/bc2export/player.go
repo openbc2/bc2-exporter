@@ -35,6 +35,7 @@ type playerStep struct {
 	mb             int      // planned memory peak in MB: the step's Go memory limit and its share of --memory (playerStepMB)
 	dev            bool     // dev-only output, run with --dev (or when named in --only)
 	rust           bool     // writes set B ({rust}); dropped by --no-rust
+	report         bool     // writes a report nothing reads: a failure is a warning, and no trimmed export tree is restored for it
 }
 
 // playerSelect picks the steps of a run, in table order. maps: comma list or "all"; only: comma list of ids ("" = all); from: first id.
@@ -330,6 +331,8 @@ func runPlayer(args []string) error {
 			plan := "up to date"
 			if act[i] != planSkip {
 				plan = "run: " + why[i]
+			} else if why[i] != "" {
+				plan = why[i]
 			}
 			fmt.Printf("== [%d/%d] %s%s: %s\n      needs: %s\n      %s\n", i+1, len(sel), s.id, tag, strings.Join(argv[i], " "), strings.Join(s.needs, " "), plan)
 		}
@@ -364,6 +367,10 @@ func runPlayer(args []string) error {
 		skipped := 0 // up to date in this pass
 		for i, s := range sel {
 			if act[i] == planSkip {
+				if why[i] != "" { // a report step left out (playerPlan): not up to date
+					fmt.Printf("== %s: %s\n", s.id, why[i])
+					continue
+				}
 				skipped++
 				if pass == 0 {
 					firstSkip[s.id] = true
@@ -437,6 +444,11 @@ func runPlayer(args []string) error {
 		}
 		damaged, _ = checkOutputs(prevFiles, cur, stamps, ran, scratch, roots)
 		restore = nil
+		for _, s := range sel {
+			if s.report {
+				delete(damaged, s.id) // a report left out or failed is not worth a repair pass, nor a failed run
+			}
+		}
 		if len(damaged) == 0 {
 			break
 		}
@@ -485,6 +497,7 @@ func playerRun(exe string, sel []playerStep, argv [][]string, jobs, budget int, 
 		done
 		failed
 		skipped
+		warned // a report step that failed
 	)
 	n := len(sel)
 	at := map[string]int{}
@@ -566,7 +579,10 @@ func playerRun(exe string, sel []playerStep, argv [][]string, jobs, budget int, 
 				fmt.Println("   " + strings.TrimRight(l, "\r"))
 			}
 		}
-		if r.err != nil {
+		if r.err != nil && s.report {
+			state[r.i] = warned
+			fmt.Printf("== [%d/%d] %s WARNING: failed after %.1fs: %v. The export is complete without it; only its report file was not written.\n", nEnd, n, s.id, r.d.Seconds(), r.err)
+		} else if r.err != nil {
 			state[r.i] = failed
 			fmt.Printf("== [%d/%d] %s FAILED after %.1fs: %v\n", nEnd, n, s.id, r.d.Seconds(), r.err)
 			stop = stop || !keep
@@ -579,7 +595,7 @@ func playerRun(exe string, sel []playerStep, argv [][]string, jobs, budget int, 
 		}
 	}
 	var sum time.Duration
-	var bad, skip, left []string
+	var bad, skip, left, warn []string
 	for i, s := range sel {
 		sum += dur[i]
 		switch state[i] {
@@ -589,9 +605,14 @@ func playerRun(exe string, sel []playerStep, argv [][]string, jobs, budget int, 
 			skip = append(skip, s.id)
 		case waiting:
 			left = append(left, s.id)
+		case warned:
+			warn = append(warn, s.id)
 		}
 	}
-	fmt.Printf("== player: %d of %d steps done in %.1fs with %d jobs (step times add up to %.1fs)\n", n-len(bad)-len(skip)-len(left), n, time.Since(t0).Seconds(), jobs, sum.Seconds())
+	fmt.Printf("== player: %d of %d steps done in %.1fs with %d jobs (step times add up to %.1fs)\n", n-len(bad)-len(skip)-len(left)-len(warn), n, time.Since(t0).Seconds(), jobs, sum.Seconds())
+	if len(warn) > 0 {
+		fmt.Printf("== warning, report not written: %s\n", strings.Join(warn, ", "))
+	}
 	if len(skip) > 0 {
 		fmt.Printf("== skipped (need a failed step): %s\n", strings.Join(skip, ", "))
 	}

@@ -267,12 +267,24 @@ func playerPlan(sel []playerStep, in planInput) ([]planAction, []string) {
 	}
 	// a running step needs the files of its scratch needs: restore them (needs come first in table order)
 	for i := n - 1; i >= 0; i-- {
-		if act[i] == planSkip {
+		if act[i] == planSkip || sel[i].report {
 			continue
 		}
 		for _, need := range sel[i].needs {
 			if j, ok := at[need]; ok && pending[j] && act[j] == planSkip {
 				act[j], why[j] = planRestore, "restored: "+sel[i].id+" reads its files"
+			}
+		}
+	}
+	// a report step restores nothing: it is left out while a tree it needs stays trimmed
+	for i, s := range sel {
+		if !s.report || act[i] == planSkip {
+			continue
+		}
+		for _, need := range s.needs {
+			if j, ok := at[need]; ok && pending[j] && act[j] == planSkip {
+				act[i], why[i] = planSkip, "report left out: the files of "+need+" were trimmed"
+				break
 			}
 		}
 	}
