@@ -152,7 +152,7 @@ func playerTable() []playerStep {
 		row{"motionsensor-model", "common", "gadget-pack " + gmNeed, "motionsensor-model" + gm},
 		// Vehicle packs share the textures directory. Write the stationary pack after vehicles.
 		row{"vehicles", "common", "fe-arica fe-mp006-materials", "vehicles --fe {out}/fe/arica --out {out}"},
-		row{"stationary", "common", "fe-arica vehicles", "stationary --fe {out}/fe/arica --out {out}"},
+		row{"stationary", "common", "fe-arica fe-mp006-materials vehicles", "stationary --fe {out}/fe/arica --out {out}"},
 		row{"vehicle-spawns", "arica", "fe-arica fe-mp006", "vehicle-spawns --map arica --fe {out}/fe/arica --out {out}"}, // spawner rows of the mode levels (vehiclespawns.go)
 		row{"gadget-textures", "common", "fpp-go motionsensor-model", fpp + " --only textures"},
 		// anim3p reads arica/world/soldiers.json
