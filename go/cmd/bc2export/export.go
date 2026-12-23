@@ -104,7 +104,7 @@ func runExport(game, mapName, out string, workers int) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			archives[i], errs[i] = fbrb.Open(filepath.Join(game, filepath.FromSlash(rel)))
+			archives[i], errs[i] = fbrb.Open(gamePath(game, rel))
 		}()
 	}
 	wg.Wait()

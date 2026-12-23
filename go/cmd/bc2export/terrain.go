@@ -39,7 +39,7 @@ func openRecords(game string, m *mapDef) ([]archRec, error) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			arcs[i], errs[i] = fbrb.Open(filepath.Join(game, filepath.FromSlash(rel)))
+			arcs[i], errs[i] = fbrb.Open(gamePath(game, rel))
 		}()
 	}
 	wg.Wait()

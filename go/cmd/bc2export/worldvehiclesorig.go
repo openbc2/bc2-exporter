@@ -117,7 +117,7 @@ func ovFallbackLevels(game, mapName string) ([]string, error) {
 	for _, n := range out {
 		seen[n] = true
 	}
-	mb, err := os.ReadFile(filepath.Join(game, "Dist", "win32", "package.mft"))
+	mb, err := os.ReadFile(gamePath(game, "Dist/win32/package.mft"))
 	if err != nil {
 		return nil, err
 	}

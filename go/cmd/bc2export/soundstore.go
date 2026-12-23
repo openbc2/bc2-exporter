@@ -6,7 +6,6 @@ package main
 
 import (
 	"fmt"
-	"path/filepath"
 	"strings"
 	"sync"
 
@@ -51,7 +50,7 @@ func openSoundStore(game string, order []string) (*sStore, error) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			arcs[i], errs[i] = fbrb.Open(filepath.Join(game, filepath.FromSlash(rel)))
+			arcs[i], errs[i] = fbrb.Open(gamePath(game, rel))
 		}()
 	}
 	wg.Wait()

@@ -88,7 +88,7 @@ func (c *fppCtx) armGeometry() ([]*fppSub, error) {
 
 func fppArchivePath(game, name string) (string, error) {
 	for _, d := range []string{"Dist/win32/async/weapon", "Package/async/weapon"} {
-		p := filepath.Join(game, filepath.FromSlash(d), name)
+		p := gamePath(game, d+"/"+name)
 		if _, err := os.Stat(p); err == nil {
 			return p, nil
 		}
@@ -172,9 +172,9 @@ func (c *fppCtx) buildFpp(w *fppSpec) (res *fppBuilt, err error) {
 	}
 	// meshArchive: a weapon whose mesh sits in the Package copy of the archive (G3: the Dist archive has the clips only); entries the main archive lacks are read from there
 	if w.MeshArchive != "" {
-		marcPath := filepath.Join(c.game, "Package", "async", "weapon", w.MeshArchive)
+		marcPath := gamePath(c.game, "Package/async/weapon/"+w.MeshArchive)
 		if strings.Contains(w.MeshArchive, "/") { // a path below Dist/win32 (Thompson: levels/mp_common/level-00.fbrb holds the mesh, the weapon archive only the clips)
-			marcPath = filepath.Join(c.game, "Dist", "win32", filepath.FromSlash(w.MeshArchive))
+			marcPath = gamePath(c.game, "Dist/win32/"+w.MeshArchive)
 		}
 		marc, err := fbrb.Open(marcPath)
 		if err != nil {

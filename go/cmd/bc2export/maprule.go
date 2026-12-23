@@ -20,7 +20,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -212,7 +211,7 @@ func loadMap(game, name string) (*mapDef, error) {
 	if m, ok := mapCache[game+"|"+folder]; ok {
 		return m, nil
 	}
-	mb, err := os.ReadFile(filepath.Join(game, "Dist", "win32", "package.mft"))
+	mb, err := os.ReadFile(gamePath(game, "Dist/win32/package.mft"))
 	if err != nil {
 		return nil, err
 	}
@@ -223,7 +222,7 @@ func loadMap(game, name string) (*mapDef, error) {
 		}
 	}
 	exists := func(rel string) bool {
-		_, err := os.Stat(filepath.Join(game, filepath.FromSlash(rel)))
+		_, err := os.Stat(gamePath(game, rel))
 		return err == nil
 	}
 	order, extra, err := buildOrder(folder, parseManifest(mb), exists, exc)
@@ -249,7 +248,7 @@ func deriveNames(game string, m *mapDef) error {
 	terrainDirs := map[string]string{} // lower -> case of the Terrains/<T>/ folder in the archives
 	var levelData []byte
 	for _, rel := range m.Order {
-		a, err := fbrb.Open(filepath.Join(game, filepath.FromSlash(rel)))
+		a, err := fbrb.Open(gamePath(game, rel))
 		if err != nil {
 			return err
 		}

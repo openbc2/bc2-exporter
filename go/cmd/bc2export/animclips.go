@@ -144,7 +144,7 @@ func acAllArchives(game string, m *mapDef) ([]string, error) {
 	}
 	var rest []string
 	for _, top := range []string{"Dist", "Package"} {
-		root := filepath.Join(game, top)
+		root := gamePath(game, top)
 		if _, err := os.Stat(root); err != nil {
 			continue
 		}
@@ -155,11 +155,15 @@ func acAllArchives(game string, m *mapDef) ([]string, error) {
 			if d.IsDir() || !strings.HasSuffix(strings.ToLower(p), ".fbrb") {
 				return nil
 			}
-			rel, err := filepath.Rel(game, p)
+			below, err := filepath.Rel(root, p)
 			if err != nil {
 				return err
 			}
-			rel = filepath.ToSlash(rel)
+			// the archive paths are spelled as the other steps and layerRe write them, whatever the case on disk
+			rel := top + "/" + filepath.ToSlash(below)
+			if first, rest, ok := strings.Cut(filepath.ToSlash(below), "/"); ok && strings.EqualFold(first, "win32") {
+				rel = top + "/win32/" + rest
+			}
 			if !seen[rel] {
 				seen[rel] = true
 				rest = append(rest, rel)

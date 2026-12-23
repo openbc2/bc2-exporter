@@ -223,7 +223,7 @@ type ppRaw struct {
 }
 
 func ppLoadContainer(game string) ([]ppRaw, error) {
-	a, err := fbrb.Open(filepath.Join(game, filepath.FromSlash(ppStartupArc)))
+	a, err := fbrb.Open(gamePath(game, ppStartupArc))
 	if err != nil {
 		return nil, err
 	}

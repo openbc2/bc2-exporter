@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 )
 
@@ -19,9 +20,14 @@ func gameValid(dir string) bool {
 	if dir == "" {
 		return false
 	}
-	st, err := os.Stat(filepath.Join(dir, "Dist", "win32", "package.mft"))
+	st, err := os.Stat(gamePath(dir, "Dist/win32/package.mft"))
 	return err == nil && !st.IsDir()
 }
+
+// gamePath is the path of rel (slash separated) below the game folder as the disk spells it: an install may hold dist/win32 in lower
+// case and Linux file systems are case-sensitive. Every file of the install is opened through it. Only the folders on the way are
+// listed. What is not there comes back as the plain join, so the caller's open fails and says so.
+func gamePath(game, rel string) string { return foldPath(game, rel) }
 
 // findGame returns the game folder to use and how it was found. explicit: the --game value ("" = detect).
 // On failure the error lists every place tried.
@@ -98,11 +104,11 @@ func gameSeen(dir string) string {
 		return "That folder does not exist. Check the spelling and the quotes around the path."
 	}
 	exe := "no"
-	if _, err := os.Stat(filepath.Join(dir, "BFBC2Game.exe")); err == nil {
+	if _, err := os.Stat(gamePath(dir, "BFBC2Game.exe")); err == nil {
 		exe = "yes"
 	}
 	dist := "no"
-	if st, err := os.Stat(filepath.Join(dir, "Dist")); err == nil && st.IsDir() {
+	if st, err := os.Stat(gamePath(dir, "Dist")); err == nil && st.IsDir() {
 		dist = "yes"
 	}
 	subs := subFolders(dir)
@@ -125,7 +131,39 @@ func gameSeen(dir string) string {
 	return msg
 }
 
-var vdfPathRe = regexp.MustCompile(`^\s*"(path|\d+)"\s+"((?:[^"\\]|\\.)*)"`)
+// vdfTokenRe: one token of Steam's text format: a comment, a quoted string (with backslash escapes) or a brace.
+var vdfTokenRe = regexp.MustCompile(`//[^\n]*|"(?:[^"\\]|\\.)*"|[{}]`)
+
+// vdfLibraryPaths picks the library folders out of libraryfolders.vdf. Old format: "1" "D:\\SteamLibrary" directly in the root block.
+// Current format: "path" in the numbered block of each library. The "apps" blocks hold "<appid>" "<bytes>" pairs, which are no paths.
+func vdfLibraryPaths(text string) []string {
+	var paths []string
+	depth := 0
+	key, haveKey := "", false
+	for _, token := range vdfTokenRe.FindAllString(text, -1) {
+		switch {
+		case token == "{":
+			depth++
+			haveKey = false
+		case token == "}":
+			depth--
+			haveKey = false
+		case strings.HasPrefix(token, "//"):
+		case !haveKey:
+			key, haveKey = token[1:len(token)-1], true
+		default:
+			haveKey = false
+			_, notNumber := strconv.Atoi(key)
+			oldEntry := depth == 1 && notNumber == nil
+			newEntry := depth == 2 && strings.EqualFold(key, "path")
+			value := strings.ReplaceAll(token[1:len(token)-1], `\\`, `\`)
+			if (oldEntry || newEntry) && value != "" {
+				paths = append(paths, value)
+			}
+		}
+	}
+	return paths
+}
 
 // steamLibraries reads the library folders of a Steam install (steamapps/libraryfolders.vdf, old and new format).
 func steamLibraries(steamPath string) []string {
@@ -134,13 +172,8 @@ func steamLibraries(steamPath string) []string {
 	if err != nil {
 		return libs
 	}
-	for _, line := range strings.Split(string(b), "\n") {
-		if m := vdfPathRe.FindStringSubmatch(line); m != nil {
-			p := strings.ReplaceAll(m[2], `\\`, `\`)
-			if p != "" {
-				libs = append(libs, filepath.FromSlash(p))
-			}
-		}
+	for _, p := range vdfLibraryPaths(string(b)) {
+		libs = append(libs, filepath.FromSlash(p))
 	}
 	return libs
 }

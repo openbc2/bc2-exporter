@@ -550,7 +550,7 @@ func checkOutputs(prev, cur map[string]fileRec, stamps map[string]*stepStamp, ra
 func gameDigest(game string) (string, error) {
 	var parts []string
 	for _, d := range []string{"Dist", "Package"} {
-		dir := filepath.Join(game, d)
+		dir := gamePath(game, d)
 		if _, err := os.Stat(dir); err != nil {
 			parts = append(parts, d+" none")
 			continue

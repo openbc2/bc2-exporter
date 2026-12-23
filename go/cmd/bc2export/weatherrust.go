@@ -27,7 +27,6 @@ import (
 	"fmt"
 	"math"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 
@@ -672,7 +671,7 @@ func (l *wxLib) allStates(r *wxReader, folder string) error {
 // wxLevelFolders lists the level folders of the game (Dist/win32/levels and Package/levels), lower case, without the shared *common folders.
 func wxLevelFolders(game string) ([]string, error) {
 	seen := map[string]bool{}
-	for _, dir := range []string{filepath.Join(game, "Dist", "win32", "levels"), filepath.Join(game, "Package", "levels")} {
+	for _, dir := range []string{gamePath(game, "Dist/win32/levels"), gamePath(game, "Package/levels")} {
 		entries, err := os.ReadDir(dir)
 		if err != nil {
 			if os.IsNotExist(err) {

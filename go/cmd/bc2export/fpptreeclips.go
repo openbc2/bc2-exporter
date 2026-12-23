@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -15,7 +14,7 @@ import (
 func openAnimWeaponStore(game, root string) (*store, error) {
 	var order []string
 	for _, dir := range []string{"Dist/win32/async/weapon", "Package/async/weapon"} {
-		entries, err := os.ReadDir(filepath.Join(game, filepath.FromSlash(dir)))
+		entries, err := os.ReadDir(gamePath(game, dir))
 		if errors.Is(err, os.ErrNotExist) {
 			continue
 		}

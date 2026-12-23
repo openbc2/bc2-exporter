@@ -159,7 +159,7 @@ func runAwardArt(args []string) error {
 	}
 	var pics []pic
 	for _, rel := range awardArchives {
-		a, err := fbrb.Open(filepath.Join(*game, filepath.FromSlash(rel)))
+		a, err := fbrb.Open(gamePath(*game, rel))
 		if err != nil {
 			return err
 		}
