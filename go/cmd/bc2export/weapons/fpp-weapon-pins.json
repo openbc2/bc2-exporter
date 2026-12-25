@@ -7301,6 +7301,36 @@
     "clipsOnly": true,
     "maxFrames": 600
   },
+  "bu_rif_mk14ebr_scoped": {
+    "archive": {
+      "path": "$WEAPON_DIR/bu_rif_mk14ebr_scope-00.fbrb"
+    },
+    "dbxDir": "$EXPORT/dbx/Objects/Weapons/Handheld/BU_rif_Mk14EBR/",
+    "dbxPins": [],
+    "arms": "rus-standard",
+    "clipDir": "Animations/Weapons/Handheld/BU_rif_Mk14EBR_Scoped/1P/",
+    "clips": [
+      [
+        "1P_zoomIdle1",
+        "1P_zoomIdle1"
+      ],
+      [
+        "1P_zoomInOut",
+        "1P_zoomInOut"
+      ],
+      [
+        "1P_zoomFire",
+        "1P_ZoomFire"
+      ]
+    ],
+    "resources": {
+      "Animations/Weapons/Handheld/BU_rif_Mk14EBR_Scoped/1P/1P_zoomIdle1.res": {},
+      "Animations/Weapons/Handheld/BU_rif_Mk14EBR_Scoped/1P/1P_zoomInOut.res": {},
+      "Animations/Weapons/Handheld/BU_rif_Mk14EBR_Scoped/1P/1P_ZoomFire.res": {}
+    },
+    "clipsOnly": true,
+    "maxFrames": 600
+  },
   "us_rgl_xm320": {
     "archive": {
       "path": "$WEAPON_DIR/us_rgl_xm320-00.fbrb"

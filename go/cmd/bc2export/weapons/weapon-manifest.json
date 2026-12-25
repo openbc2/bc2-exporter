@@ -828,7 +828,8 @@
    },
    "fpp": {
     "archive": "bu_rif_mk14ebr-00.fbrb",
-    "arms": "rus-standard"
+    "arms": "rus-standard",
+    "scopedPair": true
    },
    "rules": {
     "rangeM": 100
