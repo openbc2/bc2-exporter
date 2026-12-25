@@ -1,177 +1,53 @@
 package main
 
-// mcom-model: the Rush M-COM crate (Objects/Objects/MPobjective/Objective_Mesh, LOD0 intact mesh "lod0|Objective") as a small model pack.
-// Read from the archives of Arica's own Rush level (MP_006), never from an export tree or a world pack (Arica's world is the Conquest level's
-// and has no crate), so it costs seconds and belongs to every user export:
-//   geometry   the mesh step's GLB of the crate (LOD0, non-ZOnly primitives of mesh "lod0|Objective")
-//   materials  per subset the Lambert-fallback fields (map, ao, tint, colour) of the world pack's rule (objBuild.planSubset), from the crate's
-//              rows of the level's DX9 shader database; the textures' DDS as the textures step writes them
-// Writes <out>/common/mcom/model.{json,bin} and the DDS files (tex_<n>.dds). Vertex streams per primitive: position, normal (float32 x3),
-// uv0 = TEXCOORD_0, uv1 = TEXCOORD_1, uvs = the half2 at vertex byte 36 (the screen shader's TEXCOORD4.zw; the glb names it TEXCOORD_2 on the
-// screen primitive), index uint32. The other files of common/mcom (sounds, effects, screen textures) are the audio pack's (audiomcom.go).
+// mcom-model: the Rush M-COM crate (Objects/Objects/MPobjective) as a pack of its own: its meshes with their original DX9 draws, its Havok
+// shapes and the crates the level places. Read from the archives of Arica's own Rush level (MP_006), never from an export tree or a world pack
+// (Arica's world pack is the Conquest level's and places no crate), so it costs seconds and belongs to every user export.
+// Output <out>/common/mcom/crate/:
+//   world.json + world.bin + textures/   one batch per mesh part (Objective = intact, ObjectiveDestroyed = damaged) in the world pack's shape
+//                                        (worldobjects.go), one instance per placed crate with the level's whole matrix
+//   objects_orig.json + objects_orig.bin the same batches' original draws in the objects-orig shape (worldobjectsorig.go), rows in
+//   material_programs_mp_006.json        the draws' materials of the MP_006 shader database, under the name `mcomModelDB` (Arica's own
+//                                        objects_orig.json has a database mp_006 with other materials)
+//   crate.json                           the placements, the blueprint's health states (which mesh part stands from which health down) and
+//                                        the shapes of the Havok bodies ("h": the boxes, "e": the detailed mesh) per mesh part and material
+// The other files of common/mcom (sounds, effects) are the audio pack's (audiomcom.go).
 
 import (
 	"encoding/binary"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
-	"bc2export/internal/itexture"
-	"bc2export/internal/shaderdb"
-	"bc2export/internal/shsurvey"
+	"bc2export/internal/dbx"
 )
 
-func init() { registerPort("mcom-model", gmRunMcomModel) }
+func init() { registerPort("mcom-model", runMcomModel) }
 
 const (
-	mcomModelLevel = "mp_006"
-	mcomModelMesh  = "objects/objects/mpobjective/objective_mesh"
+	mcomModelLevel     = "mp_006"
+	mcomModelDB        = "mp_006_mcom"
+	mcomModelMesh      = "objects/objects/mpobjective/objective_mesh"
+	mcomModelBlueprint = "objects/objects/mpobjective/mpobjective"
 )
 
-// mcomLooks plans the crate's subsets by the world pack's rule.
-type mcomLooks struct {
-	ob    *objBuild
-	entry *omap // the crate's materials.json entry
-}
+// mcomModelParts are the mesh parts the blueprint's health states name, in the order of the batches.
+var mcomModelParts = []string{"Objective", "ObjectiveDestroyed"}
 
-// newMcomLooks builds what worldObjects reads from an export tree (materials.json, objmat.json, the texture library), for the crate only.
-func newMcomLooks(c *worldCtx, srcs *[]gmSrc) (*mcomLooks, error) {
-	st := c.st
-	m, err := loadMap(c.game, c.mapName)
-	if err != nil {
-		return nil, err
-	}
-	// 1. the crate's materials.json entry
-	dbPath := "Levels/" + m.Level + "/Shaders/Dx9_Single.res"
-	data, err := st.read(dbPath)
-	if err != nil {
-		return nil, err
-	}
-	*srcs = append(*srcs, gmSrc{dbPath, len(data), gmSha(data)})
-	db, err := shaderdb.Parse(data)
-	if err != nil {
-		return nil, err
-	}
-	mats, err := compileMaterials(db, map[string]any{})
-	if err != nil {
-		return nil, err
-	}
-	byName, folded := map[string]*material{}, map[string]string{}
-	for _, mt := range mats {
-		byName[mt.Name] = mt
-		folded[strings.ToLower(mt.Name)] = mt.Name
-	}
-	unmatched := []any{}
-	mc := &ctxT{st: st, m: m, root: c.tmp}
-	// one placement without a shader set reference: the stations use the mesh's default set
-	res, err := mc.oneMesh(mcomModelMesh, []*prow{{mesh: mcomModelMesh}}, db, byName, folded, map[string][16]byte{}, stats{}, newCounter(), map[string]bool{}, &unmatched)
-	if err != nil {
-		return nil, err
-	}
-	b, err := json.Marshal(map[string]any{"meshes": map[string]any{mcomModelMesh: res.json}})
-	if err != nil {
-		return nil, err
-	}
-	doc, err := ojParse(b)
-	if err != nil {
-		return nil, err
-	}
-	meshes := ojMap(ojGet(doc, "meshes"))
-	objFixTextureOrder(meshes, newOmap())
-	entry := ojMap(ojGet(meshes, mcomModelMesh))
-
-	// 2. the shader programs of its rows: the fallback hints
-	keys := map[string]string{}
-	paths := map[string]bool{}
-	for _, s := range ojMap(ojGet(entry, "subsets")).vals {
-		if key := ojStr(ojGet(s, "db_key")); key != "" {
-			keys[key] = shsurvey.Casefold(ojStr(ojGet(s, "shader")))
-		}
-		for _, v := range ojMap(ojGet(s, "textures")).vals {
-			paths[ojStr(v)] = true
-		}
-	}
-	if len(keys) == 0 {
-		return nil, fmt.Errorf("%s has no material of %s", dbPath, mcomModelMesh)
-	}
-	dump := filepath.Join(c.tmp, "t2dump")
-	args := []string{"--game", c.game, "--map", c.mapName, "--out", dump}
-	for key := range keys {
-		args = append(args, "--material", key)
-	}
-	if err := runShaderDump(args); err != nil {
-		return nil, err
-	}
-	survey := shsurvey.NewSurvey(shsurvey.NewDump(os.DirFS(dump)))
-	t2, err := t2Build(survey, keys, map[string]bool{}, newT2Averages(st))
-	if err != nil {
-		return nil, err
-	}
-	if err := t2Validate(survey, t2, 12, ""); err != nil {
-		return nil, err
-	}
-	for _, m := range ojMap(ojGet(t2.doc, "materials")).vals {
-		for _, v := range ojMap(ojGet(m, "textures")).vals {
-			paths[ojStr(v)] = true
-		}
-	}
-
-	// 3. the texture library: the textures those rows name
-	lib := &texLib{rows: map[string]texRow{}, export: filepath.Join(c.tmp, "dds"), out: filepath.Join(c.tmp, "textures"), used: map[string]int{}}
-	if err := os.MkdirAll(lib.out, 0o755); err != nil {
-		return nil, err
-	}
-	for path := range paths {
-		data, err := st.read(path + ".res")
-		if err != nil {
-			return nil, err
-		}
-		info, err := itexture.ReadHeader(data)
-		if err != nil {
-			return nil, fmt.Errorf("%s: %v", path, err)
-		}
-		dds := itexture.ToDDS(data, info)
-		if len(dds) != itexture.ExpectedDDSSize(info) {
-			return nil, fmt.Errorf("%s: DDS size %d, expected %d", path, len(dds), itexture.ExpectedDDSSize(info))
-		}
-		rel := treeRel(path) + ".dds"
-		if err := writeFileMk(filepath.Join(lib.export, filepath.FromSlash(rel)), dds); err != nil {
-			return nil, err
-		}
-		lib.rows[strings.ToLower(path)] = texRow{rel, itexture.Formats[info.Format].Kind}
-	}
-	obj, err := newObjMaterials(t2Escape(pyDump(t2.doc, false)), lib)
-	if err != nil {
-		return nil, err
-	}
-	return &mcomLooks{ob: &objBuild{lib: lib, obj: obj}, entry: entry}, nil
-}
-
-// plan is the world pack's plan of one subset (nil: no map, no ao, no colour).
-func (l *mcomLooks) plan(subset string, slot any) (p *plan, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			err = fmt.Errorf("%s: %v", subset, r)
-		}
-	}()
-	si := objLookupSubset(l.entry, subset, slot)
-	if si == nil {
-		return nil, fmt.Errorf("%s has no material entry for subset %s", mcomModelMesh, subset)
-	}
-	return l.ob.planSubset(si, "objects"), nil
-}
-
-func gmRunMcomModel(args []string) error {
+func runMcomModel(args []string) error {
 	fs := flag.NewFlagSet("mcom-model", flag.ExitOnError)
 	game := fs.String("game", defaultGame, "game folder")
-	out := fs.String("out", "", "data root (receives common/mcom/)")
+	out := fs.String("out", "", "data root (receives common/mcom/crate/)")
 	fs.Parse(args)
 	if *out == "" {
 		return fmt.Errorf("mcom-model: need --out <data root>")
 	}
+	start := time.Now()
 	m, err := loadMap(*game, mcomModelLevel)
 	if err != nil {
 		return err
@@ -185,145 +61,296 @@ func gmRunMcomModel(args []string) error {
 	if err != nil {
 		return err
 	}
-	c := &worldCtx{game: *game, mapName: mcomModelLevel, root: tmp, st: st, tmp: tmp}
-	glbBytes, err := c.glbMeshFile(mcomModelMesh)
+	placements, err := mcomPlacements(st, m.Level)
 	if err != nil {
 		return err
 	}
-	srcs := []gmSrc{{"meshes/" + mcomModelMesh + ".glb", len(glbBytes), gmSha(glbBytes)}}
-	looks, err := newMcomLooks(c, &srcs)
+	collision, err := mcomCollision(st, tmp, m.Level)
 	if err != nil {
 		return err
 	}
-	g, err := gmReadGlb(glbBytes)
+	folder := filepath.Join(*out, "common", "mcom", "crate")
+	c := &worldCtx{game: *game, mapName: mcomModelLevel, root: folder, st: st, tmp: tmp}
+	orig, err := newOrigDraws(*game, mcomModelLevel, filepath.Join(tmp, "t2dump"), st)
 	if err != nil {
 		return err
 	}
+	// one texture folder for both files
+	lib, err := newSolTextures(st, filepath.Join(folder, "textures"))
+	if err != nil {
+		return err
+	}
+
+	// 1. the world batches (the lod0 primitives of each part, as worldObjects adds them)
+	w, err := newBinWriter(filepath.Join(folder, "world.bin"))
+	if err != nil {
+		return err
+	}
+	if _, err := c.glbMeshFile(mcomModelMesh); err != nil {
+		return err
+	}
+	prims, err := loadMesh(filepath.Join(tmp, "meshes", filepath.FromSlash(treeRel(mcomModelMesh))+".glb"), false)
+	if err != nil {
+		return err
+	}
+	instances := []any{}
+	matrices := []float64{}
+	for i, p := range placements {
+		instances = append(instances, i)
+		matrices = append(matrices, p.matrix...)
+	}
+	matricesAt := w.write(bytesF32From64(matrices))
+	dbKeys := []any{}
+	batches := []any{}
+	for _, part := range mcomModelParts {
+		b := newBatch()
+		subsets := []any{}
+		for _, p := range prims {
+			if ojStr(ojGet(p.extras, "part_name")) != "lod0|"+part || len(p.triangles) == 0 {
+				continue
+			}
+			shader := ojStr(ojGet(p.extras, "shader"))
+			// no `map`: every subset has an original draw, or the step fails below
+			b.add(p, &plan{mapScale: 1.0})
+			s := b.subsets[len(b.subsets)-1]
+			subsets = append(subsets, om("name", s.name, "shader", s.shader, "first", s.first, "count", s.count, "key", s.key, "map", nil, "ao", nil, "placed", shader, "db", len(dbKeys)))
+			dbKeys = append(dbKeys, mcomModelMesh+"/"+shader)
+		}
+		if len(subsets) == 0 {
+			return fmt.Errorf("mcom-model: %s has no part %s", mcomModelMesh, part)
+		}
+		b.finishUVs()
+		row := om("mesh", mcomModelMesh, "part", part, "glass", false, "category", "objects", "subsets", subsets, "instances", instances)
+		objAppendFields(row, geomFields(b, w))
+		row.set("matrices_offset", matricesAt)
+		batches = append(batches, row)
+		fmt.Printf("[mcom-model] %s: %d vertices, %d triangles, %d subsets\n", part, b.vertexCount(), len(b.indices)/3, len(subsets))
+	}
+	if err := w.close(); err != nil {
+		return err
+	}
+
+	// 2. the original draws of those batches
+	wj := pyDump(om("version", 3, "db_keys", dbKeys, "batches", batches), false)
+	wb, err := os.ReadFile(filepath.Join(folder, "world.bin"))
+	if err != nil {
+		return err
+	}
+	var world ooWorld
+	if err := json.Unmarshal(wj, &world); err != nil {
+		return err
+	}
+	var wlw wlWorld
+	if err := json.Unmarshal(wj, &wlw); err != nil {
+		return err
+	}
+	glbs := map[string]*ooGlb{}
+	keep := map[string]bool{}
 	var bin []byte
-	f32 := func(v []float32) int { o := len(bin); bin = append(bin, gmF32Bytes(v)...); return o }
-	texNames := map[int]string{}
-	var outs []gmOut
-	texFile := func(v any) (any, error) {
-		i, ok := v.(int)
-		if !ok {
-			return nil, nil
+	drawn := []any{}
+	for bi := range world.Batches {
+		b := &world.Batches[bi]
+		part := mcomModelParts[bi]
+		var want []int
+		for si := range b.Subsets {
+			want = append(want, si)
 		}
-		if n, ok := texNames[i]; ok {
-			return n, nil
-		}
-		row := looks.ob.lib.listed[i]
-		path := ojStr(ojGet(row, "path"))
-		d, err := os.ReadFile(filepath.Join(looks.ob.lib.out, ojStr(ojGet(row, "file"))))
+		ex, err := ooExpand(c, glbs, orig, lib, world.DbKeys, b, &wlw.Batches[bi], wb, "world.bin", nil, want, nil)
 		if err != nil {
+			return fmt.Errorf("mcom-model: %s: %v", part, err)
+		}
+		if ex.batchKind != "" {
+			return fmt.Errorf("mcom-model: %s: %s: %s", part, ex.batchKind, ex.batchWhy)
+		}
+		for _, why := range ex.why {
+			return fmt.Errorf("mcom-model: %s: %s: %s", part, why.kind, why.text)
+		}
+		for _, d := range ex.draws {
+			d := d.(*omap)
+			d.set("db", mcomModelDB)
+			key, _ := d.get("db_key")
+			keep[strings.ToLower(key.(string))] = true
+		}
+		offset := len(bin)
+		for _, f := range ex.elems {
+			bin = binary.LittleEndian.AppendUint32(bin, math.Float32bits(f))
+		}
+		drawn = append(drawn, om("batch", bi, "mesh", b.Mesh, "category", b.Category, "placements", instances, "vertices", b.Vertices, "elements_offset", offset, "draws", ex.draws))
+	}
+	dis, err := newDisassembler()
+	if err != nil {
+		return err
+	}
+	programs, counts, _, err := buildMaterialPrograms(*game, mcomModelLevel, "", dis, keep)
+	if err != nil {
+		return err
+	}
+	if counts[0] != len(keep) || counts[2] != 0 {
+		return fmt.Errorf("mcom-model: %d of %d materials, %d programs not translated", counts[0], len(keep), counts[2])
+	}
+	programFile := "material_programs_" + mcomModelLevel + ".json"
+
+	// 3. the files
+	notes := "The Rush M-COM crate of MP_006 (bc2export mcom-model): world.json shape, one batch per mesh part (`part`), one instance per crate of the level. " +
+		"The looks are the original draws in objects_orig.json; which part stands at which health, and the collision shapes, are in crate.json."
+	meta := om("version", 3, "notes", notes, "level", m.Level, "textures", lib.listed, "db_keys", dbKeys, "batches", batches)
+	doc := om("format", "bc2-objects-orig-12", "slots", ooSlots, "binary", "objects_orig.bin", "texture_dir", "textures", "orig_textures", lib.listed, "batches", drawn,
+		"databases", []any{om("db", mcomModelDB, "programs", programFile, "materials", counts[0])})
+	placed := []any{}
+	for _, p := range placements {
+		placed = append(placed, om("guid", p.guid, "matrix", lClean(p.matrix)))
+	}
+	crate := om("format", "bc2-mcom-crate-1", "level", "Levels/"+m.Level, "blueprint", mcomModelBlueprint, "placements", placed,
+		"states", collision.states, "asset", collision.asset, "bodies", collision.bodies)
+	files := []struct {
+		name string
+		data []byte
+	}{{"world.json", pyDump(meta, false)}, {"objects_orig.json", pyDump(doc, true)}, {"objects_orig.bin", bin}, {programFile, pyDump(programs, false)}, {"crate.json", pyDump(crate, false)}}
+	for _, f := range files {
+		if err := writeFileMk(filepath.Join(folder, f.name), f.data); err != nil {
+			return err
+		}
+	}
+	fmt.Printf("[mcom-model] %d crates, %d materials, %d programs, %d textures, %.1fs -> %s\n", len(placements), counts[0], counts[1], len(lib.listed), time.Since(start).Seconds(), folder)
+	return nil
+}
+
+type mcomPlacement struct {
+	guid   string
+	matrix []float64
+}
+
+// mcomPlacements are the crates the level's object list places (Entity.ReferenceObjectData of the crate's blueprint), in its order.
+func mcomPlacements(st *store, level string) ([]mcomPlacement, error) {
+	raw, err := mcomDbxJSON(st, "Levels/"+level)
+	if err != nil {
+		return nil, err
+	}
+	d := &ldoc{}
+	if err := json.Unmarshal(raw, d); err != nil {
+		return nil, fmt.Errorf("%s: %v", level, err)
+	}
+	var out []mcomPlacement
+	for _, part := range d.Tree {
+		for _, inst := range part.Children {
+			if inst.Tag != "instance" || inst.Attrs["type"] != "Entity.ReferenceObjectData" {
+				continue
+			}
+			target, ok := lRef(inst, "ReferencedObject")
+			if !ok {
+				continue
+			}
+			partition, _ := lSplitRef(target)
+			if strings.ToLower(partition) != mcomModelBlueprint {
+				continue
+			}
+			matrix := lMatrix(inst)
+			if matrix == nil {
+				return nil, fmt.Errorf("mcom-model: crate %s has no transform", inst.Attrs["guid"])
+			}
+			// the unused fourth column holds garbage in the game's data (cpGarbage)
+			matrix[3], matrix[7], matrix[11], matrix[15] = 0, 0, 0, 1
+			out = append(out, mcomPlacement{inst.Attrs["guid"], matrix})
+		}
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("mcom-model: %s places no crate", level)
+	}
+	return out, nil
+}
+
+// mcomDbxJSON is a partition of the archives in the JSON form of the export tree (dbx/<name>.dbx.json).
+func mcomDbxJSON(st *store, partition string) ([]byte, error) {
+	name := partition + ".dbx"
+	data, err := st.read(name)
+	if err != nil {
+		return nil, err
+	}
+	root, err := dbx.Parse(data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %v", name, err)
+	}
+	e := st.info(name)
+	return dbx.AppendJSON(nil, root, e.Name, e.Archive), nil
+}
+
+type mcomShapes struct {
+	asset  string
+	states []any
+	bodies []any
+}
+
+// mcomCollision reads the crate's Havok asset as the collision pack does (cpProcessAsset, which reads an export tree: the three partitions
+// and the resource it needs are written to tmp first).
+func mcomCollision(st *store, tmp, level string) (out *mcomShapes, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("mcom-model: %v", r)
+		}
+	}()
+	materials := "levels/" + strings.ToLower(level) + "/materials_win32"
+	putDbx := func(partition string) error {
+		b, err := mcomDbxJSON(st, partition)
+		if err != nil {
+			return err
+		}
+		return writeFileMk(filepath.Join(tmp, "dbx", filepath.FromSlash(partition)+".dbx.json"), b)
+	}
+	for _, partition := range []string{materials, mcomModelBlueprint} {
+		if err := putDbx(partition); err != nil {
 			return nil, err
 		}
-		srcs = append(srcs, gmSrc{path + ".dds", len(d), gmSha(d)})
-		n := "tex_" + path[strings.LastIndex(path, "/")+1:] + ".dds"
-		texNames[i] = n
-		outs = append(outs, gmOut{"mcom/" + n, d})
-		return n, nil
 	}
-	var subsets []any
-	for _, m := range g.doc.Meshes {
-		for pi := range m.Primitives {
-			p := &m.Primitives[pi]
-			lod, ok := gmExtraNum(p.Extras, "lod")
-			if !ok || lod != 0 || gmExtraBool(p.Extras, "zonly") {
-				continue
-			}
-			if pn, _ := p.Extras["part_name"].(string); pn != "lod0|Objective" {
-				continue
-			}
-			name, _ := p.Extras["subset"].(string)
-			shader, _ := p.Extras["shader"].(string)
-			pos, err := g.floats(p.Attributes["POSITION"])
-			if err != nil {
-				return err
-			}
-			nv := len(pos) / 3
-			nor, err := g.floats(p.Attributes["NORMAL"])
-			if err != nil {
-				return err
-			}
-			stream := func(k string) ([]float32, error) {
-				i, ok := p.Attributes[k]
-				if !ok {
-					return make([]float32, nv*2), nil
+	bp := cpResolveBlueprint(newCpSources(tmp), mcomModelBlueprint)
+	if bp.cls != "ok" || len(bp.comps) != 1 {
+		return nil, fmt.Errorf("mcom-model: blueprint %s: %s %s, %d part components", mcomModelBlueprint, bp.cls, bp.reason, len(bp.comps))
+	}
+	if err := putDbx(bp.assetPath); err != nil {
+		return nil, err
+	}
+	res, err := st.read(bp.assetPath + ".res")
+	if err != nil {
+		return nil, err
+	}
+	if err := writeFileMk(filepath.Join(tmp, "raw", filepath.FromSlash(bp.assetPath)+".res"), res); err != nil {
+		return nil, err
+	}
+	src := newCpSources(tmp) // a new listing: it is cached at the first read
+	mats := cpLoadMaterials(src, cpMapSource{materialsDbx: "dbx/" + materials + ".dbx.json"})
+	a := cpProcessAsset(src, bp.assetPath, mats.byHash, &cpCtx{shrunk: map[string]bool{}, planesBad: map[string]float64{}})
+	out = &mcomShapes{asset: bp.assetPath}
+	for _, s := range bp.comps[0].states {
+		out.states = append(out.states, om("health", s.health, "mesh", s.mesh))
+	}
+	for _, role := range cpRoles {
+		mesh := a.meshes[role]
+		if mesh == nil {
+			continue
+		}
+		shapes := []any{}
+		for si, sub := range mesh.subparts {
+			// the vertices this shape uses, renumbered in first-use order
+			number := map[uint32]int{}
+			vertices, indices := []any{}, []any{}
+			for t, owner := range mesh.triSub {
+				if int(owner) != si {
+					continue
 				}
-				return g.floats(i)
-			}
-			uv0, err := stream("TEXCOORD_0")
-			if err != nil {
-				return err
-			}
-			uv1, err := stream("TEXCOORD_1")
-			if err != nil {
-				return err
-			}
-			// the stream at vertex byte 36 (attribute_map of the primitive's extras)
-			uvsKey := ""
-			if am, ok := p.Extras["attribute_map"].(map[string]any); ok {
-				for k, v := range am {
-					if e, ok := v.(map[string]any); ok {
-						if o, ok := e["offset"].(float64); ok && o == 36 {
-							uvsKey = k
+				for _, v := range mesh.indices[t*3 : t*3+3] {
+					n, ok := number[v]
+					if !ok {
+						n = len(number)
+						number[v] = n
+						for k := uint32(0); k < 3; k++ {
+							vertices = append(vertices, cpF32Short(float64(mesh.vertices[v*3+k])))
 						}
 					}
+					indices = append(indices, n)
 				}
 			}
-			uvs := make([]float32, nv*2)
-			if uvsKey != "" {
-				if uvs, err = stream(uvsKey); err != nil {
-					return err
-				}
-			}
-			if len(nor) != nv*3 || len(uv0) != nv*2 || len(uv1) != nv*2 || len(uvs) != nv*2 || p.Indices == nil {
-				return fmt.Errorf("%s: attribute counts differ", name)
-			}
-			ia, err := g.acc(*p.Indices)
-			if err != nil {
-				return err
-			}
-			idx := make([]byte, 4*len(ia.u))
-			for i, v := range ia.u {
-				if int(v) >= nv {
-					return fmt.Errorf("%s: index out of range", name)
-				}
-				binary.LittleEndian.PutUint32(idx[4*i:], v)
-			}
-			o := gmO("name", name, "shader", shader, "vertices", nv, "position", f32(pos), "normal", f32(nor), "uv0", f32(uv0), "uv1", f32(uv1), "uvs", f32(uvs))
-			io := len(bin)
-			bin = append(bin, idx...)
-			o.set("index", io)
-			o.set("indices", len(ia.u))
-			pl, err := looks.plan(name, p.Extras["subset_index"])
-			if err != nil {
-				return err
-			}
-			if pl == nil {
-				pl = &plan{}
-			}
-			mapFile, err := texFile(pl.mapTex)
-			if err != nil {
-				return err
-			}
-			aoFile, err := texFile(pl.aoTex)
-			if err != nil {
-				return err
-			}
-			o.set("map", mapFile)
-			o.set("ao", aoFile)
-			o.set("tint", pl.tint)
-			o.set("colour", pl.colour)
-			subsets = append(subsets, o)
+			shapes = append(shapes, om("part", a.partNames[sub.part], "material", mats.list[sub.material].name, "radius", cpF32Short(float64(sub.radius)), "vertices", vertices, "indices", indices))
 		}
+		out.bodies = append(out.bodies, om("body", role, "shapes", shapes))
 	}
-	if len(subsets) == 0 {
-		return fmt.Errorf("objective_mesh: no LOD0 primitive of lod0|Objective")
-	}
-	js := gmO("version", 1, "mesh", mcomModelMesh, "part", "lod0|Objective",
-		"note", "LOD0 intact crate; per subset the Lambert-fallback fields of the world pack's rule (map = colour texture on uv0, ao on uv1, tint), read from the MP_006 archives; uvs = vertex byte 36 (screen uv)",
-		"subsets", subsets, "source", gmSrcJSON(srcs))
-	outs = append([]gmOut{{"mcom/model.json", gmJSON(js)}, {"mcom/model.bin", bin}}, outs...)
-	return gmWriteAll(gmArgs{out: *out}, "mcom-model", outs)
+	return out, nil
 }
