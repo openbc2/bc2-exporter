@@ -193,7 +193,7 @@ func runMcomModel(args []string) error {
 	// 3. the files
 	notes := "The Rush M-COM crate of MP_006 (bc2export mcom-model): world.json shape, one batch per mesh part (`part`), one instance per crate of the level. " +
 		"The looks are the original draws in objects_orig.json; which part stands at which health, and the collision shapes, are in crate.json."
-	meta := om("version", 3, "notes", notes, "level", m.Level, "textures", lib.listed, "db_keys", dbKeys, "batches", batches)
+	meta := om("version", 3, "notes", notes, "level", m.Level, "textures", []any{}, "db_keys", dbKeys, "batches", batches)
 	doc := om("format", "bc2-objects-orig-12", "slots", ooSlots, "binary", "objects_orig.bin", "texture_dir", "textures", "orig_textures", lib.listed, "batches", drawn,
 		"databases", []any{om("db", mcomModelDB, "programs", programFile, "materials", counts[0])})
 	placed := []any{}
