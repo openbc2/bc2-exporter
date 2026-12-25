@@ -172,6 +172,28 @@ func TestPlayerWinnerClips(t *testing.T) {
 	t.Fatal("rust-winner-clips missing from the default player selection")
 }
 
+// The Rush M-COM crate is part of the default selection (the game draws no crate without it) and needs no other map or export tree.
+func TestPlayerMcomModel(t *testing.T) {
+	sel, err := playerSelect(playerSteps, "arica", "", "", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range sel {
+		if s.id != "mcom-model" {
+			continue
+		}
+		if s.rust || s.report || len(s.needs) != 0 {
+			t.Errorf("mcom-model must be a set A step that reads only the game folder: %+v", s)
+		}
+		got := playerArgv([]playerStep{s}, "OUT", "RUST", "GAME", "", "")[0]
+		if want := []string{"mcom-model", "--out", "OUT", "--game", "GAME"}; !slices.Equal(got, want) {
+			t.Errorf("mcom-model args = %q, want %q", got, want)
+		}
+		return
+	}
+	t.Fatal("mcom-model missing from the default player selection")
+}
+
 // Every --maps selection holds the needs of its steps, with and without --dev.
 func TestPlayerMapsClosed(t *testing.T) {
 	sets := []string{"all", "", "oasis,mp_001"}

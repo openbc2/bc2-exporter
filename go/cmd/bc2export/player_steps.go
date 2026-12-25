@@ -20,7 +20,7 @@ var playerMaps = []playerMap{
 var playerNoGame = map[string]bool{
 	"collpack": true, "destruction-chunks": true, "world-lod": true, "sky-clouds": true, "sky-cloud-planes": true, "vehicle-wrecks": true, "vehicles": true, "vehicle-spawns": true, "minimap": true,
 	"world-collision": true, "collision-meta": true, "destruction-pack": true, "rush": true,
-	"conquest": true, "ladders": true, "pane-crosswalk": true, "point-light-programs": true, "collapse-areas": true, "world-shadow-proxy": true, "gaps": true, "bot-bake": true, "flag-pack": true, "sensor-sweep": true, "parachute": true, "grenade-model": true, "gadget-pack": true, "flag-anim": true, "c4-model": true, "motionsensor-model": true, "flag-material": true, "mcom-model": true,
+	"conquest": true, "ladders": true, "pane-crosswalk": true, "point-light-programs": true, "collapse-areas": true, "world-shadow-proxy": true, "gaps": true, "bot-bake": true, "flag-pack": true, "sensor-sweep": true, "parachute": true, "grenade-model": true, "gadget-pack": true, "flag-anim": true, "c4-model": true, "motionsensor-model": true, "flag-material": true,
 }
 
 // row is one step written short: id, map id ("common" = always run), needs (space-separated ids), command line (subcommand first;
@@ -126,6 +126,8 @@ func playerTable() []playerStep {
 		row{"killcam-icons", "common", "", audio + "killcam-icons"},
 		row{"objective-icons", "common", "", audio + "objective-icons"},
 		row{"mcom", "common", "", audio + "mcom"},
+		// the M-COM crate, from the archives of Arica's Rush level (mcommodel.go); adds its files to the folder of the mcom pack
+		row{"mcom-model", "common", "", "mcom-model --out {out}"},
 		row{"scope-reticles", "common", "", audio + "scope"},
 		row{"screen-fx-assets", "common", "", audio + "screen-fx"},
 		row{"fpp-ladder", "common", "", fpp + " --only ladder"},
@@ -188,7 +190,6 @@ func playerTable() []playerStep {
 		row{"objmat-arica", "arica", "fe-arica", "t2-objects --map arica --fe {out}/fe/arica --out {out}/arica/world/objmat.json"},
 		row{"soldiermat-arica", "arica", "", "t2-soldiers --map arica --out {out}/arica/world/soldiermat.json"},
 		row{"objmat-oasis", "oasis", "fe-oasis", "t2-objects --map oasis --fe {out}/fe/oasis --out {out}/oasis/world/objmat.json"},
-		row{"mcom-model", "mp_004", "fe-mp004 world-go-mp004", "mcom-model --fe {out}/fe/mp_004 --world {out}/mp_004/world --out {out}"}, // the M-COM crate LOD0 for maps whose world has none (mcommodel.go)
 		row{"shader-dump", "common", "fe-arica", "shader-dump --map arica --out {out}/common/shader_dump --material '' --summary --materials-json {out}/fe/arica/materials.json"},
 		row{"weaponmat", "common", "weapons-go", "t2-weapons --weapons {out}/common/weapons.json --out {out}/common/weaponmat.json"},
 	)
@@ -221,7 +222,7 @@ const playerDefaultMB = 600
 // and keeps the plans of the steps running at once within --memory). Measured on Windows, each step alone, with the run's inflate
 // folder (rawpool.go); docs/wip/exp-mem-1-report.md.
 var playerStepMB = map[string]int{
-	"fe-arica": 900, "world-go": 1100, "world-sounds": 1200, "soldier-vo": 700,
+	"fe-arica": 900, "world-go": 1100, "world-sounds": 1200, "soldier-vo": 700, "mcom-model": 900,
 	"rust-material-programs": 1100, "rust-objects-orig": 1300, "rust-anim": 800, "rust-winner-clips": 1000, "rust-gaps": 700,
 	// the steps that walk every level (their archives do not fit the inflate folder): the pool in memory (1 GB) and what they collect;
 	// a limit at 2 GB costs them no time (rust-fx 4.7 GB without one)
